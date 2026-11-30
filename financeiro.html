@@ -1021,7 +1021,7 @@ function salvarConciliacao(contaId, saldoSis){
 }
 
 /* ---------- ABA: MOVIMENTAÇÕES ---------- */
-function movContraparte(m){try{if(!m)return{nome:'',tipo:''};if(m.origem==='venda'){var v=DB.vendas.find(function(x){return String(x.id)===String(m.origemId);});return v?{nome:v.cliente||'',tipo:'cliente'}:{nome:'',tipo:'cliente'};}if(m.origem==='recebivel'){var r=DB.recebiveis.find(function(x){return String(x.id)===String(m.origemId);});if(r){var v2=DB.vendas.find(function(x){return String(x.id)===String(r.vendaId);});return {nome:(v2&&v2.cliente)||r.pessoa||'',tipo:'cliente'};}return {nome:'',tipo:'cliente'};}if(m.origem==='cheque'){var k=DB.cheques.find(function(x){return String(x.id)===String(m.origemId);});return k?{nome:k.pessoa||'',tipo:(k.natureza==='recebido'?'cliente':'fornecedor')}:{nome:'',tipo:''};}if(m.origem==='compra'){var c=(DB.compras||[]).find(function(x){return String(x.id)===String(m.origemId);});return c?{nome:c.fornecedor||'',tipo:'fornecedor'}:{nome:'',tipo:'fornecedor'};}if(m.origem==='lancamento'){var l=DB.lancamentos.find(function(x){return String(x.id)===String(m.origemId);});if(l)return {nome:l.contraparte||'',tipo:(l.tipo==='receita'?'cliente':'fornecedor')};return {nome:'',tipo:''};}}catch(e){}return {nome:'',tipo:(m&&m.tipo==='entrada'?'cliente':'fornecedor')};}
+function movContraparte(m){try{if(!m)return{nome:'',tipo:''};if(m.origem==='venda'){var v=DB.vendas.find(function(x){return String(x.id)===String(m.origemId);});return v?{nome:v.cliente||'',tipo:'cliente'}:{nome:'',tipo:'cliente'};}if(m.origem==='recebivel'){var r=DB.recebiveis.find(function(x){return String(x.id)===String(m.origemId);});if(r){var v2=DB.vendas.find(function(x){return String(x.id)===String(r.vendaId);});return {nome:(v2&&v2.cliente)||r.pessoa||'',tipo:'cliente'};}return {nome:'',tipo:'cliente'};}if(m.origem==='cheque'){var k=DB.cheques.find(function(x){return String(x.id)===String(m.origemId);});return k?{nome:k.pessoa||'',tipo:(k.natureza==='recebido'?'cliente':'fornecedor')}:{nome:'',tipo:''};}if(m.origem==='compra'){var c=(DB.compras||[]).find(function(x){return String(x.id)===String(m.origemId);});return c?{nome:c.fornecedor||'',tipo:'fornecedor'}:{nome:'',tipo:'fornecedor'};}if(m.origem==='lancamento'){var l=DB.lancamentos.find(function(x){return String(x.id)===String(m.origemId);});if(l)return {nome:l.contraparte||'',tipo:(l.tipo==='receita'?'cliente':'fornecedor')};return {nome:'',tipo:''};}}catch(e){}return {nome:(m&&m.contraparte)||'',tipo:(m&&m.tipo==='entrada'?'cliente':'fornecedor')};}
 function _movContrapartes(tipo){var o={};(DB.movimentos||[]).forEach(function(m){var cp=movContraparte(m);if(cp.tipo===tipo&&cp.nome)o[cp.nome]=1;});return Object.keys(o).sort(function(a,b){return a.localeCompare(b);});}
 function _movsFiltrados(){var per=periodoRange(movFiltro);var movs=(DB.movimentos||[]).slice();if(movFiltro.conta!=='todas')movs=movs.filter(function(m){return m.contaId===parseInt(movFiltro.conta);});movs=movs.filter(function(m){return (m.data||'')>=per.ini&&(m.data||'')<=per.fim;});if(movFiltro.fornecedor&&movFiltro.fornecedor!=='todos')movs=movs.filter(function(m){var cp=movContraparte(m);return cp.tipo==='fornecedor'&&cp.nome===movFiltro.fornecedor;});if(movFiltro.cliente&&movFiltro.cliente!=='todos')movs=movs.filter(function(m){var cp=movContraparte(m);return cp.tipo==='cliente'&&cp.nome===movFiltro.cliente;});if(movFiltro.busca){var _qm=movFiltro.busca.toLowerCase();movs=movs.filter(function(m){var cp=movContraparte(m);return ((m.descricao||'')+' '+(m.categoria||'')+' '+nomeConta(m.contaId)+' '+(cp.nome||'')+' '+dataBR(m.data)).toLowerCase().includes(_qm);});}return movs;}
 function _movGrupoKey(m,grupo){if(grupo==='dia')return m.data||'';if(grupo==='conta')return nomeConta(m.contaId);if(grupo==='banco'){var c=DB.contas.find(function(x){return x.id===m.contaId;});return c?(c.banco||c.nome||'-'):'-';}var cp=movContraparte(m);if(grupo==='fornecedor')return (cp.tipo==='fornecedor'&&cp.nome)?cp.nome:'(sem fornecedor)';if(grupo==='cliente')return (cp.tipo==='cliente'&&cp.nome)?cp.nome:'(sem cliente)';return '';}
@@ -1083,7 +1083,8 @@ function modalMovimento(tipo){
         <div class="field"><label>Para (destino) *</label><select id="mvDestino">${contasBC.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></div>
       `:`
         <div class="field"><label>Conta *</label><select id="mvConta">${contasBC.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></div>
-        <div class="field"><label>Categoria</label><input id="mvCat" placeholder="Ex: Sangria, Suprimento, Tarifa..."></div>
+        <div class="field"><label>${tipo==='entrada'?'Cliente':'Fornecedor'}</label><input id="mvParte" list="dlMvParte" placeholder="opcional — escolha ou digite"><datalist id="dlMvParte">${optPessoas(tipo==='entrada'?'cliente':'fornecedor')}</datalist></div>
+        <div class="field"><label>Categoria</label><select id="mvCat"><option value="">— escolher —</option>${planoPorTipo(tipo==='entrada'?'receita':'despesa').map(c=>`<option>${esc(c.nome)}</option>`).join('')}</select></div>
       `}
       <div class="field"><label>Valor (R$) *</label><input id="mvValor" type="number" step="0.01"></div>
       <div class="field"><label>Data</label><input id="mvData" type="date" value="${hoje()}"></div>
@@ -1106,8 +1107,9 @@ function salvarMovimento(tipo){
   } else {
     const conta=parseInt(document.getElementById('mvConta').value);
     const cat=document.getElementById('mvCat').value.trim();
-    if(tipo==='entrada') movEntrada(conta,valor,desc,data,{origem:'manual',categoria:cat});
-    else movSaida(conta,valor,desc,data,{origem:'manual',categoria:cat});
+    const parte=((document.getElementById('mvParte')||{}).value||'').trim();
+    if(tipo==='entrada') movEntrada(conta,valor,desc,data,{origem:'manual',categoria:cat,contraparte:parte});
+    else movSaida(conta,valor,desc,data,{origem:'manual',categoria:cat,contraparte:parte});
   }
   salvar(); fecharModal(); render(); toast('Movimentação registrada.');
 }
@@ -2660,7 +2662,7 @@ localStorage.setItem=function(k,v){_set(k,v);try{if(k===DB_KEY){_finSyncKick();}
       }
     }catch(e){}},25000);}catch(e){}
     // marcador de versão (confirma que o cache atualizou)
-    try{var _vb=document.createElement('div');_vb.textContent='sync v8';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    try{var _vb=document.createElement('div');_vb.textContent='sync v9';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
     var d=document.getElementById('__gate');if(d)d.remove();
     var code=document.getElementById('__mainfin').textContent;var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);
   }
