@@ -2272,8 +2272,20 @@ function salvarPessoa(id){
 
 /* --- Botão "Novo" contextual --- */
 function quickNew(){
-  const map={receber:()=>modalLancamento('receita'), pagar:()=>modalLancamento('despesa'), vendas:modalVenda, compras:modalCompra, produtos:modalProduto, pessoas:modalPessoa};
+  const map={receber:()=>modalLancamento('receita'), pagar:()=>modalLancamento('despesa'), vendas:modalVenda, compras:modalCompra, produtos:modalProduto, pessoas:modalPessoa, caixa:quickNewCaixa};
   (map[ROUTE]||modalVenda)();
+}
+function quickNewCaixa(){
+  abrirModal(`
+    <div class="modal-head"><h3>Novo lançamento no caixa</h3><button class="close-x" onclick="fecharModal()">×</button></div>
+    <div class="modal-body"><p class="hint" style="margin-bottom:12px">O que você quer lançar?</p>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <button class="btn" style="justify-content:flex-start;background:#0a7d34;color:#fff;font-weight:700" onclick="fecharModal();modalMovimento('entrada')">➕ Entrada de caixa</button>
+        <button class="btn" style="justify-content:flex-start;background:#b3343e;color:#fff;font-weight:700" onclick="fecharModal();modalMovimento('saida')">➖ Saída de caixa</button>
+        <button class="btn" style="justify-content:flex-start" onclick="fecharModal();modalMovimento('transferencia')">⇄ Transferência entre contas</button>
+        <button class="btn" style="justify-content:flex-start" onclick="fecharModal();modalVenda()">🛒 Venda</button>
+      </div>
+    </div>`);
 }
 
 /* ---------- TOAST ---------- */
@@ -2648,7 +2660,7 @@ localStorage.setItem=function(k,v){_set(k,v);try{if(k===DB_KEY){_finSyncKick();}
       }
     }catch(e){}},25000);}catch(e){}
     // marcador de versão (confirma que o cache atualizou)
-    try{var _vb=document.createElement('div');_vb.textContent='sync v6';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    try{var _vb=document.createElement('div');_vb.textContent='sync v7';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
     var d=document.getElementById('__gate');if(d)d.remove();
     var code=document.getElementById('__mainfin').textContent;var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);
   }
