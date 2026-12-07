@@ -2422,7 +2422,7 @@ function custoKgDefault(){
     preco: 1450,
     provisao: 80,
     prov13: 21,
-    folhaVer: "matriz-2026-12",
+    folhaVer: "matriz-2026-12c",
     imposto: {basePct:70, aliquota:18},
     folha: folhaMatrizReal(),
     insumos: [{nome:"ABRILHANTADOR PARA BANHO DE RODIO",coef:0.10775862},{nome:"ACIDO CLORIDRICO",coef:1.58045977},{nome:"ACIDO NITRICO",coef:2.30215517},{nome:"ACIDO SULFURICO",coef:1.24533046},{nome:"ANODO DE COBRE FOSFOROSO",coef:4.41289907},{nome:"ANTE ESPUMANTE PARA TRATAMENTO DE ÁGUA",coef:0.15086207},{nome:"BANHO DE VERNIZ",coef:4.33},{nome:"CADIO PARA FOLHEAÇÃO DE OURO",coef:0.15998563},{nome:"CARVAO ATIVADO ESPECIAL",coef:0.02873563},{nome:"CARVAO ATIVO UMIDO",coef:0.04073276},{nome:"CARVÃO DA TROCA IONICA",coef:2.34},{nome:"CIANETO DE COBRE IMPORTADO",coef:0.6012931},{nome:"CIANETO DE POTASSIO DEGUSSA 99%",coef:2.86997126},{nome:"CIANETO DE SODIO",coef:0.18803879},{nome:"CIANETO DE SODIO DEGUSSA 99%",coef:1.57201868},{nome:"CLORO",coef:0.83103448},{nome:"CORRETOR EXTRA",coef:0.02999282},{nome:"DEPLACANTE DE COBRE",coef:0.14367816},{nome:"DEPLACANTE DE NIQUEL FREE",coef:0.02693966},{nome:"DESENG. ELETROLITICO EPO 227",coef:1.00395115},{nome:"FIO DE COBRE",coef:3.15876724},{nome:"MOLHADOR COR FINAL SEM CIANETO",coef:0.10057471},{nome:"MOLHADOR DE NIQUEL",coef:0.01966595},{nome:"NIVELADOR DE NIQUEL",coef:0.10804598},{nome:"PAC",coef:0.62859195},{nome:"PAPEL FILTRO",coef:0.2808908},{nome:"PAPEL PH",coef:0.11278736},{nome:"PARTE A COBRE",coef:0.52158764},{nome:"PARTE A PRATA",coef:0.79382184},{nome:"PARTE B COBRE",coef:0.27070761},{nome:"PARTE B PRATA",coef:0.28376437},{nome:"PEROXIDO DE HIDROGENIO SOLUÇÃO AQUOSA",coef:0.5237069},{nome:"PÓ B-5",coef:0.02747845},{nome:"PROTETOR 300  - CONCENTRADO",coef:5.36997126},{nome:"REFORÇO FOLHEAÇÃO ALCALINA",coef:1.93972701},{nome:"REFORÇO NIQUEL FREE",coef:3.85048491},{nome:"SELO",coef:0.01436782},{nome:"SHAMPOO ROSA",coef:0.07255747},{nome:"SODA CALSTICA EM ESCAMA",coef:0.25592672},{nome:"SODA CALSTICA LIQUIDA",coef:2.61637931},{nome:"SOLUÇÃO PREPARAÇÃO COBRE",coef:1.0732579},{nome:"UMECTANTE COR FINAL SEM CIANETO",coef:0.06465517}],
@@ -2451,7 +2451,7 @@ function ensureCustoKg(){
   if(DB.custoKg.kgModo===undefined) DB.custoKg.kgModo='auto';
   if(DB.custoKg.fecDias===undefined) DB.custoKg.fecDias=22;
   if(DB.custoKg.fecHoras===undefined) DB.custoKg.fecHoras=8.8;
-  if(DB.custoKg.folhaVer!=="matriz-2026-12"){ DB.custoKg.folha=folhaMatrizReal(); DB.custoKg.folhaVer="matriz-2026-12"; }
+  if(DB.custoKg.folhaVer!=="matriz-2026-12c"){ DB.custoKg.folha=folhaMatrizReal(); DB.custoKg.folhaVer="matriz-2026-12c"; try{if(typeof salvar==='function')salvar();}catch(_mig){} try{setTimeout(function(){try{salvar();}catch(e){}},2000);}catch(_mig2){} }
   (DB.custoKg.folha||[]).forEach(function(e){ if(!e.id) e.id=uid("col"); if(!Array.isArray(e.hist)||!e.hist.length){ e.hist=[{desde:((e.adm||"").slice(0,7)||"2000-01"),sal:Number(e.sal)||0,fora:Number(e.fora)||0,alim:Number(e.alim)||0,enc:Number(e.enc)||0}]; } });
 }
 
@@ -2946,7 +2946,7 @@ localStorage.setItem=function(k,v){_set(k,v);try{if(k===DB_KEY){_finSyncKick();}
       }
     }catch(e){}},25000);}catch(e){}
     // marcador de versão (confirma que o cache atualizou)
-    try{var _vb=document.createElement('div');_vb.textContent='sync v12';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    try{var _vb=document.createElement('div');_vb.textContent='sync v13';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
     var d=document.getElementById('__gate');if(d)d.remove();
     var code=document.getElementById('__mainfin').textContent;var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);
   }
