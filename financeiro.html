@@ -125,6 +125,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--brand)}
       <a data-route="dre"><span class="ic">📈</span> DRE / Resultado</a>
       <a data-route="valuation"><span class="ic">💎</span> Valuation</a>
       <a data-route="custokg"><span class="ic">⚗️</span> Custo por Kg</a>
+      <a data-route="fechamento"><span class="ic">🎯</span> Fechamento / Break-even</a>
       <div class="nav-group">Operacional</div>
       <a data-route="receber"><span class="ic">📥</span> Contas a Receber</a>
       <a data-route="pagar"><span class="ic">📤</span> Contas a Pagar</a>
@@ -617,7 +618,7 @@ function catByNome(nome){ return (DB.planoContas||[]).find(c=>c.nome===nome); }
    ROTEAMENTO / RENDER
    ============================================================ */
 let ROUTE = 'dashboard';
-const TITULOS = {dashboard:'Dashboard', dre:'DRE / Resultado', valuation:'Valuation', custokg:'Custo por Kg — Galvânica', receber:'Contas a Receber', pagar:'Contas a Pagar', vendas:'Vendas', compras:'Compras / Despesas', caixa:'Fluxo de Caixa', produtos:'Produtos / Estoque', pessoas:'Clientes e Fornecedores', config:'Configurações'};
+const TITULOS = {dashboard:'Dashboard', dre:'DRE / Resultado', valuation:'Valuation', custokg:'Custo por Kg — Galvânica', fechamento:'Fechamento — Custo fixo e Ponto de equilíbrio', receber:'Contas a Receber', pagar:'Contas a Pagar', vendas:'Vendas', compras:'Compras / Despesas', caixa:'Fluxo de Caixa', produtos:'Produtos / Estoque', pessoas:'Clientes e Fornecedores', config:'Configurações'};
 let charts = [];
 
 function go(route){
@@ -631,7 +632,7 @@ function render(){
   document.getElementById('brandName').textContent = DB.config.empresa || 'Minha Empresa';
   charts.forEach(c=>{try{c.destroy();}catch(e){}}); charts=[];
   const v = document.getElementById('view');
-  const fn = {dashboard:viewDashboard, dre:viewDRE, valuation:viewValuation, custokg:viewCustoKg, receber:()=>viewContas('receita'), pagar:()=>viewContas('despesa'), vendas:viewVendas, compras:viewCompras, caixa:viewCaixa, produtos:viewProdutos, pessoas:viewPessoas, config:viewConfig}[ROUTE];
+  const fn = {dashboard:viewDashboard, dre:viewDRE, valuation:viewValuation, custokg:viewCustoKg, fechamento:viewFechamento, receber:()=>viewContas('receita'), pagar:()=>viewContas('despesa'), vendas:viewVendas, compras:viewCompras, caixa:viewCaixa, produtos:viewProdutos, pessoas:viewPessoas, config:viewConfig}[ROUTE];
   v.innerHTML = fn ? fn() : '';
   if(afterRender){ const f=afterRender; afterRender=null; f(); }
   try{if(_buscaFoco){var _bel=document.getElementById(_buscaFoco.id);if(_bel){_bel.focus();try{_bel.setSelectionRange(_buscaFoco.pos,_buscaFoco.pos);}catch(e){}}_buscaFoco=null;}}catch(e){}
@@ -648,6 +649,12 @@ function viewDashboard(){
   const dre = dreDados(ini,fim);
   const fx = fluxoMensal(6);
   const vRec = vencidosReceber(), vPag = vencidosPagar();
+  ensureCustoKg();
+  const ckYm = dashPeriodo.modo==='mes' ? (dashPeriodo.mes||hoje().slice(0,7)) : hoje().slice(0,7);
+  if(DB.custoKg.kgModo!=='manual') ckCarregaKg(ckYm);
+  const _ckSave=DB.custoKg.competencia; DB.custoKg.competencia=ckYm; const ckDash=ckCalc('competencia'); DB.custoKg.competencia=_ckSave;
+  const _kgDash = DB.custoKg.kgModo==='manual' ? (Number(DB.custoKg.kg)||0) : (ckKgCarregado(ckYm)!==undefined?ckKgCarregado(ckYm):0);
+  const _kgPronto = DB.custoKg.kgModo==='manual' || ckKgCarregado(ckYm)!==undefined;
 
   afterRender = ()=>{
     const c1 = new Chart(document.getElementById('chFluxo'),{
@@ -676,6 +683,7 @@ function viewDashboard(){
     ${kpi('📥 A receber', fmt(rec), vRec>0?`<span class="neg">${fmt(vRec)} vencido</span>`:'Em dia', '')}
     ${kpi('📤 A pagar', fmt(pag), vPag>0?`<span class="neg">${fmt(vPag)} vencido</span>`:'Em dia', '')}
     ${kpi('🛒 Faturamento · '+perD.label, fmt(fatMes), `Lucro: ${fmt(dre.lucroLiq)} (${dre.margem.toFixed(1)}%)`, dre.lucroLiq>=0?'pos':'neg')}
+    ${kpi('⚗️ Custo produção/kg · '+ckYm, _kgPronto?fmt(ckDash.producaoKg):'carregando…', _kgPronto?`cheio ${fmt(ckDash.cheioKg)} · ${fmtN(_kgDash)} kg · margem ${(ckDash.margemOp*100).toFixed(0)}%`:'volume banhado', _kgPronto?(ckDash.producaoKg<=(Number(DB.custoKg.preco)||0)?'pos':'neg'):'')}
   </div>
   ${painelFechamento()}
   <div class="two-col" style="margin-bottom:16px">
@@ -2440,8 +2448,108 @@ function ensureCustoKg(){
   if(!DB.custoKg.imposto) DB.custoKg.imposto=d.imposto;
   if(!DB.custoKg.classe) DB.custoKg.classe={};
   if(DB.custoKg.prov13===undefined) DB.custoKg.prov13=21;
+  if(DB.custoKg.kgModo===undefined) DB.custoKg.kgModo='auto';
+  if(DB.custoKg.fecDias===undefined) DB.custoKg.fecDias=22;
+  if(DB.custoKg.fecHoras===undefined) DB.custoKg.fecHoras=8.8;
   if(DB.custoKg.folhaVer!=="matriz-2026-12"){ DB.custoKg.folha=folhaMatrizReal(); DB.custoKg.folhaVer="matriz-2026-12"; }
   (DB.custoKg.folha||[]).forEach(function(e){ if(!e.id) e.id=uid("col"); if(!Array.isArray(e.hist)||!e.hist.length){ e.hist=[{desde:((e.adm||"").slice(0,7)||"2000-01"),sal:Number(e.sal)||0,fora:Number(e.fora)||0,alim:Number(e.alim)||0,enc:Number(e.enc)||0}]; } });
+}
+
+/* ---- Fase 2: kg banhado automático (vindo dos apontamentos da produção) ---- */
+window.__ckKg=window.__ckKg||{};
+async function ckCarregaKg(ymSel,force){
+  if(!ymSel) return;
+  if(!force && window.__ckKg[ymSel]!==undefined) return;
+  if(!window.__sb){ return; }
+  try{
+    const pp=ymSel.split('-'); let _y=+pp[0], _mo=+pp[1]+1; if(_mo>12){_mo=1;_y++;} const prox=_y+'-'+String(_mo).padStart(2,'0')+'-01';
+    const r=await window.__sb.from('apontamentos').select('data,dados').gte('data',ymSel+'-01').lt('data',prox);
+    if(r.error){ return; }
+    let kg=0; (r.data||[]).forEach(function(a){ const d=a.dados||{}; const p=parseFloat(d.peso)||0; if(p>0) kg+=p; });
+    window.__ckKg[ymSel]=Math.round(kg*100)/100;
+    if(typeof ROUTE!=='undefined' && (ROUTE==='custokg'||ROUTE==='dashboard')) render();
+  }catch(e){}
+}
+function ckKgCarregado(ymSel){ return window.__ckKg? window.__ckKg[ymSel] : undefined; }
+function ckKgEfetivo(){ const ck=DB.custoKg; if(ck.kgModo==='manual') return Number(ck.kg)||0; const a=ckKgCarregado(ck.competencia); return (a!==undefined&&a!==null)? a : (Number(ck.kg)||0); }
+function ckSetKgModo(m){ DB.custoKg.kgModo=m; salvar(); if(m!=='manual') ckCarregaKg(DB.custoKg.competencia,true); render(); }
+
+/* ---- Fase 2: casar custo com a movimentação real (heurística por categoria) ---- */
+function ckSomaDespesasPorPalavra(ymSel, palavras){
+  let tot=0; (DB.lancamentos||[]).forEach(function(l){ if(l.tipo!=='despesa') return; if(ym(l.data)!==ymSel) return; const c=(l.categoria||'').toLowerCase(); if(palavras.some(p=>c.includes(p))) tot+=valorLiq(l); }); return tot;
+}
+const CK_PAL_QUIMICO=['quím','quimic','insumo','matéria prima','materia prima','ácido','acido','cianeto','banho','reforço','reforco','anodo','ânodo','ouro','prata','ródio','rodio','níquel','niquel','cobre','protetor','verniz','soda'];
+const CK_PAL_FOLHA=['salári','salario','folha','adiantamento','pró labore','pro labore','pró-labore','pro-labore','vale transporte','vale-transporte','vale alimentação','rescis','13º','férias','ferias','fgts','inss'];
+
+/* ---- Fase 2: tela de Fechamento — custo fixo por dia/hora e ponto de equilíbrio ---- */
+function ckSetFec(k,v){ DB.custoKg[k]= (k==='competencia')? v : (numBR(v)||0); salvar(); render(); }
+function viewFechamento(){
+  ensureCustoKg();
+  const ck=DB.custoKg;
+  if(ck.kgModo!=='manual') ckCarregaKg(ck.competencia);
+  const comp=ckCalc('competencia');
+  const kgEf=ckKgEfetivo();
+  const kgPronto = ck.kgModo==='manual' || ckKgCarregado(ck.competencia)!==undefined;
+  const dias=Number(ck.fecDias)||1, horas=Number(ck.fecHoras)||1;
+  const fixoMes=comp.fixosTotal;                                  // folha ativa + fixos do financeiro
+  const fixoDia=fixoMes/dias, fixoHora=fixoDia/horas;
+  const varKg=comp.varOpKg+comp.insumosKg+comp.impostoKg;         // custo variável por kg
+  const preco=Number(ck.preco)||0;
+  const mcKg=preco-varKg;                                          // margem de contribuição por kg
+  const mcOk=mcKg>0;
+  const kgMinMes=mcOk? fixoMes/mcKg : Infinity;
+  const kgMinDia=mcOk? fixoDia/mcKg : Infinity;
+  const kgMinHora=mcOk? fixoHora/mcKg : Infinity;
+  const kgDiaAtual=kgEf/dias, kgHoraAtual=kgDiaAtual/horas;
+  const folgaMes = kgEf-kgMinMes;
+  const fIg=v=>isFinite(v)? (v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg') : '—';
+  const card=(lbl,val,sub,cls)=>`<div class="card kpi"><div class="lbl">${lbl}</div><div class="val ${cls||''}">${val}</div><div class="sub">${sub||''}</div></div>`;
+  return `
+  <div class="toolbar" style="margin-bottom:12px">
+    <div class="field"><label>Competência</label><input type="month" value="${ck.competencia}" onchange="ckSetFec('competencia',this.value)"></div>
+    <div class="field"><label>Dias trabalhados no mês</label><input type="text" inputmode="decimal" value="${fmtN(ck.fecDias)}" onchange="ckSetFec('fecDias',this.value)" style="width:120px"></div>
+    <div class="field"><label>Horas por dia</label><input type="text" inputmode="decimal" value="${fmtN(ck.fecHoras)}" onchange="ckSetFec('fecHoras',this.value)" style="width:110px"></div>
+    <div class="spacer"></div><span class="hint">Volume do mês: <b>${kgPronto?fmtN(kgEf)+' kg':'carregando…'}</b> (${ck.kgModo==='manual'?'manual':'automático'})</span>
+  </div>
+
+  <div class="grid kpis" style="margin-bottom:16px">
+    ${card('🏭 Custo fixo mensal', fmt(fixoMes), 'folha ativa + fixos do financeiro · '+ck.competencia,'')}
+    ${card('📅 Custo de trabalho / dia', fmt(fixoDia), fmtN(dias)+' dias no mês','')}
+    ${card('⏱️ Custo de trabalho / hora', fmt(fixoHora), fmtN(horas)+' h/dia','')}
+    ${card('🎯 Margem de contribuição / kg', mcOk?fmt(mcKg):'<span class="neg">negativa</span>', 'preço '+fmt(preco)+' − variável '+fmt(varKg),mcOk?'pos':'neg')}
+  </div>
+
+  <div class="card">
+    <h3>Ponto de equilíbrio — volume mínimo para pagar o custo fixo <span class="muted">kg banhado que cobre o fixo, pela margem de contribuição</span></h3>
+    ${mcOk?`
+    <div class="grid kpis">
+      ${card('⚖️ Mínimo / mês', fIg(kgMinMes), 'para zerar o custo fixo','')}
+      ${card('📅 Mínimo / dia', fIg(kgMinDia), 'por dia trabalhado','')}
+      ${card('⏱️ Mínimo / hora', fIg(kgMinHora), 'por hora','')}
+      ${card(folgaMes>=0?'✅ Situação do mês':'⚠️ Situação do mês', (folgaMes>=0?'+':'')+fIg(folgaMes), folgaMes>=0?'acima do equilíbrio':'abaixo do equilíbrio', folgaMes>=0?'pos':'neg')}
+    </div>
+    <div class="tbl-wrap" style="margin-top:12px"><table style="font-size:12.5px">
+      <thead><tr><th>Indicador</th><th class="num">Mínimo (equilíbrio)</th><th class="num">Realizado</th><th class="num">Folga</th></tr></thead>
+      <tbody>
+        <tr><td>Volume / mês</td><td class="num">${fIg(kgMinMes)}</td><td class="num">${fmtN(kgEf)} kg</td><td class="num">${(kgEf-kgMinMes>=0?'<span class="pos">':'<span class="neg">')}${fIg(kgEf-kgMinMes)}</span></td></tr>
+        <tr><td>Volume / dia</td><td class="num">${fIg(kgMinDia)}</td><td class="num">${fmtN(kgDiaAtual)} kg</td><td class="num">${(kgDiaAtual-kgMinDia>=0?'<span class="pos">':'<span class="neg">')}${fIg(kgDiaAtual-kgMinDia)}</span></td></tr>
+        <tr><td>Volume / hora</td><td class="num">${fIg(kgMinHora)}</td><td class="num">${fmtN(kgHoraAtual)} kg</td><td class="num">${(kgHoraAtual-kgMinHora>=0?'<span class="pos">':'<span class="neg">')}${fIg(kgHoraAtual-kgMinHora)}</span></td></tr>
+      </tbody>
+    </table></div>`
+    :`<p class="hint" style="color:var(--neg)">A margem de contribuição por kg está negativa (o preço de venda não cobre o custo variável por kg). Nesse cenário não há volume que pague o custo fixo — é preciso rever preço (hoje ${fmt(preco)}/kg) ou os custos variáveis (${fmt(varKg)}/kg).</p>`}
+    <p class="hint" style="margin-top:8px">Custo fixo = folha ativa (com provisão) + despesas fixas do financeiro. Variável/kg = insumos (${fmt(comp.insumosKg)}) + variável op. (${fmt(comp.varOpKg)}) + imposto (${fmt(comp.impostoKg)}). Margem de contribuição/kg = preço − variável/kg. Volume mínimo = custo fixo ÷ margem de contribuição.</p>
+  </div>
+
+  <div class="card">
+    <h3>Composição do custo fixo do mês <span class="muted">${ck.competencia}</span></h3>
+    <div class="tbl-wrap"><table style="font-size:12.5px">
+      <tbody>
+        <tr><td>Folha ativa (matriz, com provisão)</td><td class="num">${fmt(comp.folha)}</td></tr>
+        <tr><td>Despesas fixas do financeiro</td><td class="num">${fmt(comp.fixo)}</td></tr>
+        <tr><td><b>Custo fixo total</b></td><td class="num"><b>${fmt(fixoMes)}</b></td></tr>
+      </tbody>
+    </table></div>
+  </div>`;
 }
 
 /* ---- agregação do financeiro por competência ou caixa ---- */
@@ -2466,7 +2574,7 @@ function ckFolhaPorSetor(ymSel){ const map={}; (DB.custoKg.folha||[]).forEach(e=
 /* ---- núcleo do cálculo ---- */
 function ckCalc(base){
   const ck=DB.custoKg;
-  const kg=Number(ck.kg)||1;
+  const kg=Number(ckKgEfetivo())||1;
   const provf=1+Number(ck.provisao)/100;
   const folha=ck.folha.reduce((s,e)=> ckAtivoNoMes(e,ck.competencia)? s+ckFuncCusto(e,ck.competencia):s,0);
   const ag=ckAgrega(ck.competencia, base);
@@ -2576,6 +2684,9 @@ function ckAddIns(){ DB.custoKg.insumos.push({nome:'Novo insumo',coef:0}); salva
 function viewCustoKg(){
   ensureCustoKg();
   const ck=DB.custoKg;
+  if(ck.kgModo!=='manual') ckCarregaKg(ck.competencia);
+  const kgEf=ckKgEfetivo();
+  const kgAuto=ckKgCarregado(ck.competencia);
   const comp=ckCalc('competencia'), cx=ckCalc('caixa');
   const provLbl=(1+Number(ck.prov13)/100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
   const aliqEfetiva=Number(ck.imposto.basePct)/100*Number(ck.imposto.aliquota)/100;
@@ -2596,7 +2707,7 @@ function viewCustoKg(){
 
   afterRender=()=>{
     // curva de diluição por volume (usa base competência)
-    const anchor=Number(ck.kg)||1000;
+    const anchor=Number(ckKgEfetivo())||1000;
     const start=Math.max(100,Math.round(anchor*0.25/100)*100), end=Math.round(anchor*2/100)*100;
     const step=Math.max(50,Math.round((end-start)/12/50)*50);
     const kgs=[]; for(let k=start;k<=end;k+=step) kgs.push(k);
@@ -2644,10 +2755,15 @@ function viewCustoKg(){
   const setoresCK=ckFolhaPorSetor(ck.competencia);
   const folhaTotAtivos=setoresCK.reduce((s,x)=>s+x.custo,0);
   const nAtivos=ck.folha.filter(e=>ckAtivoNoMes(e,ck.competencia)&&!e.semReg).length;
+  const quimReal=ckSomaDespesasPorPalavra(ck.competencia,CK_PAL_QUIMICO);
+  const folhaReal=ckSomaDespesasPorPalavra(ck.competencia,CK_PAL_FOLHA);
+  const _desvio=(real,teo)=>{ if(!teo) return real?'<span class="neg">+'+fmt(real)+'</span>':'—'; const d=real-teo, p=d/teo*100; return (d>=0?'<span class="neg">+':'<span class="pos">')+fmt(d)+' ('+(d>=0?'+':'')+p.toFixed(0)+'%)</span>'; };
   return `
   <div class="toolbar">
     <div class="field"><label>Competência</label><input type="month" value="${ck.competencia}" onchange="ckSet('competencia',this.value)"></div>
-    <div class="field"><label>Kg produzido no mês</label><input type="number" step="1" value="${ck.kg}" onchange="ckSet('kg',this.value)"></div>
+    ${ck.kgModo==='manual'
+      ? `<div class="field"><label>Kg banhado no mês · <a href="#" onclick="ckSetKgModo('auto');return false" style="font-size:11px">usar automático</a></label><input type="number" step="1" value="${ck.kg}" onchange="ckSet('kg',this.value)"></div>`
+      : `<div class="field"><label>Kg banhado no mês · <a href="#" onclick="ckSetKgModo('manual');return false" style="font-size:11px">editar manual</a></label><input type="text" value="${kgAuto!==undefined?(fmtN(kgAuto)+' kg (produção)'):'carregando…'}" readonly style="background:#0e1620;color:var(--brand2);font-weight:700"></div>`}
     <div class="field"><label>Preço médio venda (R$/kg)</label><input type="number" step="1" value="${ck.preco}" onchange="ckSet('preco',this.value)"></div>
     <div class="field"><label>Provisão 13º/férias (%)</label><input type="number" step="1" value="${ck.prov13}" onchange="ckSet('prov13',this.value)"></div>
     <div class="field"><label>Base imposto (% fat.)</label><input type="number" step="1" value="${ck.imposto.basePct}" onchange="ckSetTax('basePct',this.value)"></div>
@@ -2655,7 +2771,7 @@ function viewCustoKg(){
   </div>
 
   <div class="grid kpis" style="margin-bottom:16px">
-    <div class="card kpi"><div class="lbl">⚖️ Volume banhado</div><div class="val">${fmtN(ck.kg)} kg</div><div class="sub">competência ${ck.competencia}</div></div>
+    <div class="card kpi"><div class="lbl">⚖️ Volume banhado</div><div class="val">${fmtN(kgEf)} kg</div><div class="sub">${ck.kgModo==='manual'?'manual':(kgAuto!==undefined?'automático · produção':'carregando…')} · ${ck.competencia}</div></div>
     <div class="card kpi"><div class="lbl">💠 Custo produção/kg (comp.)</div><div class="val" style="color:var(--brand2)">${fmt(comp.producaoKg)}</div><div class="sub">caixa: ${fmt(cx.producaoKg)}</div></div>
     <div class="card kpi"><div class="lbl">🧾 Custo cheio/kg (comp.)</div><div class="val">${fmt(comp.cheioKg)}</div><div class="sub">caixa: ${fmt(cx.cheioKg)}</div></div>
     <div class="card kpi"><div class="lbl">🏷️ Preço venda/kg</div><div class="val">${fmt(ck.preco)}</div><div class="sub">${comp.producaoKg<ck.preco?'<span class=\"pos\">acima do custo</span>':'<span class=\"neg\">abaixo do custo</span>'}</div></div>
@@ -2673,6 +2789,29 @@ function viewCustoKg(){
   <div class="card">
     <h3>Diluição do custo por volume <span class="muted">fixos diluem, insumos constantes</span></h3>
     <div class="chart-wrap"><canvas id="ckChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <h3>Conferência com a movimentação real <span class="muted">${ck.competencia} · modelo teórico vs o que foi lançado no financeiro</span></h3>
+    <div class="two-col" style="grid-template-columns:1fr 1fr;gap:16px">
+      <div class="tbl-wrap"><table style="font-size:12.5px">
+        <thead><tr><th>Insumos químicos</th><th class="num">Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Teórico (coef. ${fmt(comp.coef)}/kg × ${fmtN(kgEf)} kg)</td><td class="num">${fmt(comp.insumosTotal)}</td></tr>
+          <tr><td>Real lançado (químicos/matéria-prima)</td><td class="num">${fmt(quimReal)}</td></tr>
+          <tr><td><b>Desvio</b></td><td class="num">${_desvio(quimReal,comp.insumosTotal)}</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl-wrap"><table style="font-size:12.5px">
+        <thead><tr><th>Folha de pagamento</th><th class="num">Valor</th></tr></thead>
+        <tbody>
+          <tr><td>Matriz (ativos no mês, c/ provisão)</td><td class="num">${fmt(comp.folha)}</td></tr>
+          <tr><td>Real pago (salários/folha no caixa)</td><td class="num">${fmt(folhaReal)}</td></tr>
+          <tr><td><b>Desvio</b></td><td class="num">${_desvio(folhaReal,comp.folha)}</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <p class="hint" style="margin-top:8px">⚠ O "real lançado" é identificado pelas <b>categorias</b> dos lançamentos (palavras-chave). Se algum desvio estiver estranho, verifique se a categoria do lançamento está nomeada corretamente em Contas a Pagar.</p>
   </div>
 
   <div class="card">
@@ -2807,7 +2946,7 @@ localStorage.setItem=function(k,v){_set(k,v);try{if(k===DB_KEY){_finSyncKick();}
       }
     }catch(e){}},25000);}catch(e){}
     // marcador de versão (confirma que o cache atualizou)
-    try{var _vb=document.createElement('div');_vb.textContent='sync v10';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    try{var _vb=document.createElement('div');_vb.textContent='sync v12';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
     var d=document.getElementById('__gate');if(d)d.remove();
     var code=document.getElementById('__mainfin').textContent;var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);
   }
