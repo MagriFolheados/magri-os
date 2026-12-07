@@ -2382,14 +2382,41 @@ function seed(){
    CUSTO POR KG — GALVÂNICA  (módulo integrado)
    Fontes: financeiro (competência + caixa) e interno (folha, insumos)
    ============================================================ */
+function folhaMatrizReal(){return [{nome:"BRENDA FERNANDA COVRE ARAUJO",cargo:"AUXILIAR JUNIOR",setor:"BRUTO",adm:"2025-04-10",dem:"",sal:2200.0,alim:300.0,enc:308.0,fora:0.0,total:2808.0},
+    {nome:"BRUNA CRISTINA DA SILVA PARDINHO ALVES",cargo:"AUXILIAR JUNIOR",setor:"EXPEDIÇÃO",adm:"2024-12-13",dem:"",sal:2000.0,alim:300.0,enc:280.0,fora:0.0,total:2580.0},
+    {nome:"CIDALIO DOS SANTOS FERREIRA",cargo:"",setor:"COMERCIAL",adm:"2020-06-22",dem:"",sal:3085.93,alim:300.0,enc:246.87,fora:0.0,total:3632.8},
+    {nome:"CLEONICE SOARES",cargo:"AUXILIAR JUNIOR",setor:"EXPEDIÇÃO",adm:"2025-05-05",dem:"",sal:2000.0,alim:300.0,enc:280.0,fora:0.0,total:2580.0},
+    {nome:"CLERISTON ROCHA MOREIRA",cargo:"LÍDER",setor:"BANHO",adm:"2026-01-16",dem:"",sal:5000.0,alim:300.0,enc:400.0,fora:0,total:5700.0},
+    {nome:"DIEGO VAZ DOS SANTOS",cargo:"",setor:"COMERCIAL",adm:"2024-05-17",dem:"",sal:3661.81,alim:300.0,enc:292.94,fora:0.0,total:4254.75},
+    {nome:"ELISANGELA CRISTINA FELIZATTI",cargo:"DIRETORA",setor:"ADMINISTRATIVO",adm:"2013-02-14",dem:"",sal:5890.24,alim:300.0,enc:471.22,fora:0.0,total:6661.46},
+    {nome:"EVELLYN DANDARA DA SILVA",cargo:"AUXILIAR JUNIOR",setor:"BRUTO",adm:"2026-11-03",dem:"",sal:2000.0,alim:300.0,enc:280.0,fora:0,total:2580.0},
+    {nome:"FLAVIA CRISTINA DE SOUSA",cargo:"AUXILIAR SENIOR",setor:"ADMINISTRATIVO",adm:"2025-05-19",dem:"",sal:2681.95,alim:300.0,enc:375.47,fora:0.0,total:3357.42},
+    {nome:"FRANCIELLE CAROLINE GONÇALVES",cargo:"AUXILIAR JUNIOR",setor:"BANHO",adm:"2025-11-03",dem:"",sal:2280.57,alim:300.0,enc:319.28,fora:0,total:2899.85},
+    {nome:"JÉSSICA BEATRIZ DOS SANTOS BIONDO",cargo:"AUXILIAR JUNIOR",setor:"COMERCIAL",adm:"2025-11-10",dem:"",sal:2500.0,alim:300.0,enc:200.0,fora:0,total:3000.0},
+    {nome:"JAQUELINE CRISTINA LIMA ALVES",cargo:"AUXILIAR JUNIOR",setor:"GANCHEIRA",adm:"2026-11-09",dem:"",sal:2000.0,alim:300.0,enc:280.0,fora:0,total:2580.0},
+    {nome:"JOSIANE DE ARRUDA ALMEIDA",cargo:"AUXILIAR PLENO",setor:"QUALIDADE",adm:"2025-02-05",dem:"",sal:2572.5,alim:300.0,enc:360.15,fora:250.0,total:3232.65},
+    {nome:"KACIANE ANDRESSA MATTOS CAPELLO",cargo:"AUXILIAR JUNIOR",setor:"GANCHEIRA",adm:"2025-05-05",dem:"",sal:2000.0,alim:300.0,enc:280.0,fora:0.0,total:2580.0},
+    {nome:"KAIK DOS SANTOS BARBOSA",cargo:"AUXILIAR PLENO",setor:"BANHO",adm:"2026-11-06",dem:"",sal:2500.0,alim:300.0,enc:350.0,fora:0,total:3150.0},
+    {nome:"KETHURY COSTA PAIVA FERREIRA",cargo:"LÍDER",setor:"EXPEDIÇÃO",adm:"2025-06-02",dem:"",sal:2631.07,alim:300.0,enc:210.49,fora:0.0,total:3141.56},
+    {nome:"MARIELLA DOS SANTOS MARQUES",cargo:"LÍDER",setor:"EXPEDIÇÃO",adm:"2026-10-01",dem:"",sal:3800.0,alim:300.0,enc:304.0,fora:0,total:4404.0},
+    {nome:"MAILIN ROMAN ASCON",cargo:"AUXILIAR PLENO",setor:"COMERCIAL",adm:"2026-07-23",dem:"",sal:2500.0,alim:300.0,enc:350.0,fora:0,total:3150.0},
+    {nome:"MILENA STEFANI FONSECA SILVA",cargo:"AUXILIAR SENIOR",setor:"ADMINISTRATIVO",adm:"2024-11-26",dem:"",sal:3024.78,alim:300.0,enc:423.47,fora:150.0,total:3748.25},
+    {nome:"PAOLLA CAMILA CECCATO MENEGHIN",cargo:"LÍDER",setor:"COMERCIAL",adm:"2024-08-01",dem:"",sal:3531.76,alim:300.0,enc:494.45,fora:0.0,total:4326.21},
+    {nome:"PATRICIA OLIVEIRA SANTOS BISPO",cargo:"ASSISTENTE",setor:"GANCHEIRA",adm:"2023-07-19",dem:"",sal:2205.0,alim:300.0,enc:308.7,fora:0.0,total:2813.7},
+    {nome:"SAMUEL MARCOS SANTANA SOUZA",cargo:"AUXILIAR PLENO",setor:"BANHO",adm:"2026-04-01",dem:"",sal:3000.0,alim:300.0,enc:240.0,fora:0,total:3540.0},
+    {nome:"TALITA BARBOSA CRESCENCIO",cargo:"AUXILIAR JUNIOR",setor:"EXPEDIÇÃO",adm:"2022-10-03",dem:"",sal:2000.0,alim:300.0,enc:280.0,fora:0.0,total:2580.0},
+    {nome:"TAUANI VIANA SANTOS",cargo:"AUXILIAR JUNIOR",setor:"EXPEDIÇÃO",adm:"2023-03-21",dem:"",sal:2000.0,alim:300.0,enc:280.0,fora:0,total:2580.0},
+    {nome:"STEFANIE",cargo:"",setor:"",adm:"",dem:"",sal:0,alim:0,enc:0,fora:0,total:0,semReg:true}];}
 function custoKgDefault(){
   return {
     competencia: hoje().slice(0,7),
     kg: 1000,
     preco: 1450,
     provisao: 80,
+    prov13: 21,
+    folhaVer: "matriz-2026-12",
     imposto: {basePct:70, aliquota:18},
-    folha: [{nome:"Rodolfo de Moraes Marchi",setor:"Administrativo",bruto:4082.8,ajuda:5917.2},{nome:"Milena Stefani Fonseca Silva",setor:"Administrativo",bruto:2880.74,ajuda:0.0},{nome:"Flavia Cristina de Souza",setor:"Administrativo",bruto:2564.8,ajuda:500.0},{nome:"Elisangela Cristina Felizatti",setor:"Diretoria",bruto:5609.75,ajuda:0.0},{nome:"Ariadne Lopes de Souza",setor:"Marketing",bruto:2500.0,ajuda:0.0},{nome:"Kethury Costa Paiva Ferreira",setor:"Expedição",bruto:2525.75,ajuda:0.0},{nome:"Bruna Cristina da Silva Pardinho",setor:"Expedição",bruto:1900.0,ajuda:0.0},{nome:"Talita Barbosa Crescencio",setor:"Expedição",bruto:1900.0,ajuda:0.0},{nome:"Cleonice Soares",setor:"Expedição",bruto:1900.0,ajuda:0.0},{nome:"Tauani Viana Santos",setor:"Expedição",bruto:1900.0,ajuda:0.0},{nome:"Vaga",setor:"Bruto",bruto:1900.0,ajuda:0.0},{nome:"Ellen",setor:"",bruto:2500.0,ajuda:0.0},{nome:"Grazielly Rodrigues Vitor",setor:"Bruto",bruto:1900.0,ajuda:0.0},{nome:"Vaga",setor:"Bruto",bruto:1900.0,ajuda:0.0},{nome:"Brenda Fernanda Covre Araújo",setor:"Preparação",bruto:1900.0,ajuda:0.0},{nome:"Patrícia Oliveira Santos",setor:"Preparação",bruto:2100.0,ajuda:0.0},{nome:"Kaciane Andressa Mattos Capello",setor:"Preparação",bruto:1900.0,ajuda:0.0},{nome:"Vaga",setor:"Preparação",bruto:1900.0,ajuda:0.0},{nome:"Josiane de Arruda Almeida",setor:"Qualidade",bruto:2500.0,ajuda:250.0},{nome:"Cleriston Rocha Moreira",setor:"Banho",bruto:4000.0,ajuda:0.0},{nome:"Samuel Marcos Santana Souza",setor:"Banho",bruto:3000.0,ajuda:0.0},{nome:"Felipe Henrique da Rocha",setor:"Banho",bruto:3000.0,ajuda:0.0},{nome:"Eduardo Henrique Minhoto",setor:"Banho",bruto:2564.5,ajuda:0.0},{nome:"Francielle Caroline Gonçalves",setor:"Banho",bruto:2234.1,ajuda:0.0},{nome:"Fatima Viana",setor:"Limpeza",bruto:1900.0,ajuda:0.0},{nome:"Cidálio dos Santos Ferreira",setor:"Manutenção",bruto:2938.98,ajuda:0.0}],
+    folha: folhaMatrizReal(),
     insumos: [{nome:"ABRILHANTADOR PARA BANHO DE RODIO",coef:0.10775862},{nome:"ACIDO CLORIDRICO",coef:1.58045977},{nome:"ACIDO NITRICO",coef:2.30215517},{nome:"ACIDO SULFURICO",coef:1.24533046},{nome:"ANODO DE COBRE FOSFOROSO",coef:4.41289907},{nome:"ANTE ESPUMANTE PARA TRATAMENTO DE ÁGUA",coef:0.15086207},{nome:"BANHO DE VERNIZ",coef:4.33},{nome:"CADIO PARA FOLHEAÇÃO DE OURO",coef:0.15998563},{nome:"CARVAO ATIVADO ESPECIAL",coef:0.02873563},{nome:"CARVAO ATIVO UMIDO",coef:0.04073276},{nome:"CARVÃO DA TROCA IONICA",coef:2.34},{nome:"CIANETO DE COBRE IMPORTADO",coef:0.6012931},{nome:"CIANETO DE POTASSIO DEGUSSA 99%",coef:2.86997126},{nome:"CIANETO DE SODIO",coef:0.18803879},{nome:"CIANETO DE SODIO DEGUSSA 99%",coef:1.57201868},{nome:"CLORO",coef:0.83103448},{nome:"CORRETOR EXTRA",coef:0.02999282},{nome:"DEPLACANTE DE COBRE",coef:0.14367816},{nome:"DEPLACANTE DE NIQUEL FREE",coef:0.02693966},{nome:"DESENG. ELETROLITICO EPO 227",coef:1.00395115},{nome:"FIO DE COBRE",coef:3.15876724},{nome:"MOLHADOR COR FINAL SEM CIANETO",coef:0.10057471},{nome:"MOLHADOR DE NIQUEL",coef:0.01966595},{nome:"NIVELADOR DE NIQUEL",coef:0.10804598},{nome:"PAC",coef:0.62859195},{nome:"PAPEL FILTRO",coef:0.2808908},{nome:"PAPEL PH",coef:0.11278736},{nome:"PARTE A COBRE",coef:0.52158764},{nome:"PARTE A PRATA",coef:0.79382184},{nome:"PARTE B COBRE",coef:0.27070761},{nome:"PARTE B PRATA",coef:0.28376437},{nome:"PEROXIDO DE HIDROGENIO SOLUÇÃO AQUOSA",coef:0.5237069},{nome:"PÓ B-5",coef:0.02747845},{nome:"PROTETOR 300  - CONCENTRADO",coef:5.36997126},{nome:"REFORÇO FOLHEAÇÃO ALCALINA",coef:1.93972701},{nome:"REFORÇO NIQUEL FREE",coef:3.85048491},{nome:"SELO",coef:0.01436782},{nome:"SHAMPOO ROSA",coef:0.07255747},{nome:"SODA CALSTICA EM ESCAMA",coef:0.25592672},{nome:"SODA CALSTICA LIQUIDA",coef:2.61637931},{nome:"SOLUÇÃO PREPARAÇÃO COBRE",coef:1.0732579},{nome:"UMECTANTE COR FINAL SEM CIANETO",coef:0.06465517}],
     classe: {}
   };
@@ -2412,6 +2439,9 @@ function ensureCustoKg(){
   for(const k in d){ if(DB.custoKg[k]===undefined) DB.custoKg[k]=d[k]; }
   if(!DB.custoKg.imposto) DB.custoKg.imposto=d.imposto;
   if(!DB.custoKg.classe) DB.custoKg.classe={};
+  if(DB.custoKg.prov13===undefined) DB.custoKg.prov13=21;
+  if(DB.custoKg.folhaVer!=="matriz-2026-12"){ DB.custoKg.folha=folhaMatrizReal(); DB.custoKg.folhaVer="matriz-2026-12"; }
+  (DB.custoKg.folha||[]).forEach(function(e){ if(!e.id) e.id=uid("col"); if(!Array.isArray(e.hist)||!e.hist.length){ e.hist=[{desde:((e.adm||"").slice(0,7)||"2000-01"),sal:Number(e.sal)||0,fora:Number(e.fora)||0,alim:Number(e.alim)||0,enc:Number(e.enc)||0}]; } });
 }
 
 /* ---- agregação do financeiro por competência ou caixa ---- */
@@ -2428,12 +2458,17 @@ function ckAgrega(ymSel, base){
   return {porCat, fixo, varop, fora};
 }
 
+/* ---- folha: ativo no mês, custo real, por setor ---- */
+function ckAtivoNoMes(e,ymSel){ if(!e) return false; if(e.semReg) return true; const a=(e.adm||"").slice(0,7), d=(e.dem||"").slice(0,7); if(a && a>ymSel) return false; if(d && d<ymSel) return false; return true; }
+function ckVigente(e,ymSel){ const hs=(e&&e.hist)||[]; if(!hs.length) return {sal:Number(e&&e.sal)||0,fora:Number(e&&e.fora)||0,alim:Number(e&&e.alim)||0,enc:Number(e&&e.enc)||0}; const ord=hs.slice().sort((a,b)=>(a.desde||"").localeCompare(b.desde||"")); let r=ord[0]; for(const x of ord){ if((x.desde||"")<=ymSel) r=x; } return r; }
+function ckFuncCusto(e,ymSel){ const prov=1+(Number(DB.custoKg.prov13)||0)/100; const v=ckVigente(e,ymSel||DB.custoKg.competencia); return (( Number(v.sal)||0)+(Number(v.fora)||0))*prov + (Number(v.alim)||0) + (Number(v.enc)||0); }
+function ckFolhaPorSetor(ymSel){ const map={}; (DB.custoKg.folha||[]).forEach(e=>{ if(e.semReg)return; if(!ckAtivoNoMes(e,ymSel))return; const s=((e.setor||"").trim())||"(sem setor)"; if(!map[s]) map[s]={setor:s,n:0,custo:0}; map[s].n++; map[s].custo+=ckFuncCusto(e,ymSel); }); return Object.values(map).sort((a,b)=>b.custo-a.custo); }
 /* ---- núcleo do cálculo ---- */
 function ckCalc(base){
   const ck=DB.custoKg;
   const kg=Number(ck.kg)||1;
   const provf=1+Number(ck.provisao)/100;
-  const folha=ck.folha.reduce((s,e)=>s+((Number(e.bruto)||0)+(Number(e.ajuda)||0))*provf,0);
+  const folha=ck.folha.reduce((s,e)=> ckAtivoNoMes(e,ck.competencia)? s+ckFuncCusto(e,ck.competencia):s,0);
   const ag=ckAgrega(ck.competencia, base);
   const fixosTotal=folha+ag.fixo;
   const varOpTotal=ag.varop;
@@ -2455,9 +2490,84 @@ function ckCalc(base){
 function ckSet(k,v){ DB.custoKg[k]= (k==='competencia')? v : numBR(v); if(k==='competencia') DB.custoKg[k]=v; salvar(); render(); }
 function ckSetTax(k,v){ DB.custoKg.imposto[k]=numBR(v); salvar(); render(); }
 function ckSetClasse(cat,v){ DB.custoKg.classe[cat]=v; salvar(); render(); }
-function ckEditFolha(i,f,v){ DB.custoKg.folha[i][f]= (f==='nome'||f==='setor')? v : numBR(v); salvar(); render(); }
+function ckEditFolha(i,f,v){ const strs=["nome","cargo","setor","adm","dem"]; DB.custoKg.folha[i][f]= strs.indexOf(f)>-1? v : numBR(v); salvar(); render(); }
 function ckDelFolha(i){ DB.custoKg.folha.splice(i,1); salvar(); render(); }
-function ckAddFolha(){ DB.custoKg.folha.push({nome:'Novo colaborador',setor:'',bruto:0,ajuda:0}); salvar(); render(); }
+function ckAddFolha(){ DB.custoKg.folha.push({nome:"Novo colaborador",cargo:"",setor:"",adm:(hoje().slice(0,7)+"-01"),dem:"",sal:0,alim:0,enc:0,fora:0,total:0}); salvar(); render(); }
+let ckShowInat=false;
+function ckToggleInat(){ ckShowInat=!ckShowInat; render(); }
+function ckSituacao(e){ const ym=DB.custoKg.competencia; if(e.semReg) return '<span class="pill pendente">sem registro</span>'; if(e.dem && (e.dem||'').slice(0,7)<ym) return '<span class="pill despesa">demitido '+((e.dem||'').split('-').reverse().join('/'))+'</span>'; if(e.adm && (e.adm||'').slice(0,7)>ym) return '<span class="pill">admite '+((e.adm||'').slice(0,7).split('-').reverse().join('/'))+'</span>'; return '<span class="pill receita">ativo</span>'; }
+function modalColab(id){
+  const e=id?DB.custoKg.folha.find(x=>x.id===id):null;
+  const v=e?ckVigente(e,DB.custoKg.competencia):{sal:0,fora:0,alim:0,enc:0};
+  const setores=[...new Set(DB.custoKg.folha.map(x=>(x.setor||'').trim()).filter(Boolean))];
+  abrirModal(`
+    <div class="modal-head"><h3>${e?'Editar colaborador':'Cadastrar colaborador'}</h3><button class="close-x" onclick="fecharModal()">×</button></div>
+    <div class="modal-body"><div class="form-grid">
+      <div class="field full"><label>Nome *</label><input id="coNome" value="${esc(e?e.nome:'')}"></div>
+      <div class="field"><label>Cargo</label><input id="coCargo" value="${esc(e?(e.cargo||''):'')}"></div>
+      <div class="field"><label>Setor</label><input id="coSetor" list="dlSetores" value="${esc(e?(e.setor||''):'')}"></div>
+      <div class="field"><label>Admissão</label><input type="month" id="coAdm" value="${e?(e.adm||'').slice(0,7):hoje().slice(0,7)}"></div>
+      <div class="field"><label>Regime</label><select id="coReg"><option value="">CLT / registrado</option><option value="1" ${e&&e.semReg?'selected':''}>Sem registro</option></select></div>
+      ${e?'':`
+      <div class="field"><label>Salário (R$)</label><input id="coSal" inputmode="decimal" value="0"></div>
+      <div class="field"><label>Salário fora (R$)</label><input id="coFora" inputmode="decimal" value="0"></div>
+      <div class="field"><label>Benefício / VA (R$)</label><input id="coAlim" inputmode="decimal" value="0"></div>
+      <div class="field"><label>Encargos FGTS/INSS/VT (R$)</label><input id="coEnc" inputmode="decimal" value="0"></div>`}
+    </div>
+    ${e?`<p class="hint" style="margin-top:8px">Salário vigente: <b>${fmt(v.sal)}</b>${v.fora?(' + fora '+fmt(v.fora)):''} + benef. ${fmt(v.alim)} + enc. ${fmt(v.enc)}. Para mudar valores use o botão <b>Reajuste</b>.</p>`:''}
+    <datalist id="dlSetores">${setores.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" onclick="fecharModal()">Cancelar</button><button class="btn primary" onclick="salvarColab(${id?("'"+id+"'"):'null'})">Salvar</button></div>
+  `);
+}
+function salvarColab(id){
+  const nome=(document.getElementById('coNome').value||'').trim();
+  if(!nome){ toast('Informe o nome.',true); return; }
+  const cargo=document.getElementById('coCargo').value.trim();
+  const setor=document.getElementById('coSetor').value.trim();
+  const adm=document.getElementById('coAdm').value;
+  const semReg=document.getElementById('coReg').value==='1';
+  if(id){ const e=DB.custoKg.folha.find(x=>x.id===id); if(e){ e.nome=nome; e.cargo=cargo; e.setor=setor; e.adm=adm; e.semReg=semReg; } }
+  else{
+    const sal=numBR(document.getElementById('coSal').value), fora=numBR(document.getElementById('coFora').value), alim=numBR(document.getElementById('coAlim').value), enc=numBR(document.getElementById('coEnc').value);
+    DB.custoKg.folha.push({id:uid('col'),nome,cargo,setor,adm,dem:'',semReg,sal,fora,alim,enc,hist:[{desde:(adm||'').slice(0,7)||hoje().slice(0,7),sal,fora,alim,enc}]});
+  }
+  salvar(); fecharModal(); render(); toast('Colaborador salvo.');
+}
+function modalReajuste(id){
+  const e=DB.custoKg.folha.find(x=>x.id===id); if(!e) return;
+  const v=ckVigente(e,DB.custoKg.competencia);
+  const hist=(e.hist||[]).slice().sort((a,b)=>(b.desde||'').localeCompare(a.desde||''));
+  abrirModal(`
+    <div class="modal-head"><h3>Reajuste — ${esc(e.nome)}</h3><button class="close-x" onclick="fecharModal()">×</button></div>
+    <div class="modal-body"><div class="form-grid">
+      <div class="field"><label>Vigente a partir de *</label><input type="month" id="rjDesde" value="${DB.custoKg.competencia}"></div>
+      <div class="field"><label>Salário (R$)</label><input id="rjSal" inputmode="decimal" value="${fmtN(v.sal)}"></div>
+      <div class="field"><label>Salário fora (R$)</label><input id="rjFora" inputmode="decimal" value="${fmtN(v.fora)}"></div>
+      <div class="field"><label>Benefício / VA (R$)</label><input id="rjAlim" inputmode="decimal" value="${fmtN(v.alim)}"></div>
+      <div class="field"><label>Encargos (R$)</label><input id="rjEnc" inputmode="decimal" value="${fmtN(v.enc)}"></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:10px;max-height:170px;overflow:auto"><table style="font-size:12px"><thead><tr><th>Desde</th><th class="num">Salário</th><th class="num">Fora</th><th class="num">Benef.</th><th class="num">Enc.</th><th></th></tr></thead>
+      <tbody>${hist.map(r=>`<tr><td>${esc((r.desde||'').split('-').reverse().join('/'))}</td><td class="num">${fmt(r.sal)}</td><td class="num">${fmt(r.fora)}</td><td class="num">${fmt(r.alim)}</td><td class="num">${fmt(r.enc)}</td><td><button class="icon-btn" onclick="ckDelReaj('${e.id}','${r.desde}')" title="remover">✕</button></td></tr>`).join('')}</tbody></table></div>
+    <p class="hint" style="margin-top:6px">Cada reajuste vale a partir do mês informado; meses anteriores mantêm o salário antigo.</p>
+    </div>
+    <div class="modal-foot"><button class="btn ghost" onclick="fecharModal()">Cancelar</button><button class="btn primary" onclick="salvarReajuste('${e.id}')">Aplicar reajuste</button></div>
+  `);
+}
+function salvarReajuste(id){
+  const e=DB.custoKg.folha.find(x=>x.id===id); if(!e) return;
+  const desde=document.getElementById('rjDesde').value; if(!desde){ toast('Informe o mês de vigência.',true); return; }
+  const rec={desde,sal:numBR(document.getElementById('rjSal').value),fora:numBR(document.getElementById('rjFora').value),alim:numBR(document.getElementById('rjAlim').value),enc:numBR(document.getElementById('rjEnc').value)};
+  if(!Array.isArray(e.hist)) e.hist=[];
+  const ix=e.hist.findIndex(r=>r.desde===desde);
+  if(ix>-1) e.hist[ix]=rec; else e.hist.push(rec);
+  e.hist.sort((a,b)=>(a.desde||'').localeCompare(b.desde||''));
+  salvar(); fecharModal(); render(); toast('Reajuste aplicado a partir de '+desde+'.');
+}
+function ckDelReaj(id,desde){ const e=DB.custoKg.folha.find(x=>x.id===id); if(!e||!e.hist) return; if(e.hist.length<=1){ toast('Não dá para remover o único registro de salário.',true); return; } e.hist=e.hist.filter(r=>r.desde!==desde); salvar(); modalReajuste(id); }
+function ckDemitir(id){ const e=DB.custoKg.folha.find(x=>x.id===id); if(!e) return; const m=prompt('Mês da demissão de '+(e.nome||'')+' (AAAA-MM):', DB.custoKg.competencia); if(!m) return; if(!/^\d{4}-\d{2}$/.test(m)){ toast('Formato inválido. Use AAAA-MM.',true); return; } e.dem=m; salvar(); render(); toast('Demissão registrada em '+m+'.'); }
+function ckReadmitir(id){ const e=DB.custoKg.folha.find(x=>x.id===id); if(!e) return; e.dem=''; salvar(); render(); toast('Colaborador reativado.'); }
+function ckExcluirColab(id){ const e=DB.custoKg.folha.find(x=>x.id===id); if(!e) return; if(!confirm('Excluir definitivamente '+(e.nome||'')+' da matriz? Para manter histórico, prefira Demitir.')) return; DB.custoKg.folha=DB.custoKg.folha.filter(x=>x.id!==id); salvar(); render(); toast('Colaborador excluído.'); }
 function ckEditIns(i,f,v){ DB.custoKg.insumos[i][f]= (f==='nome')? v : (Number(v)||0); salvar(); render(); }
 function ckDelIns(i){ DB.custoKg.insumos.splice(i,1); salvar(); render(); }
 function ckAddIns(){ DB.custoKg.insumos.push({nome:'Novo insumo',coef:0}); salvar(); render(); }
@@ -2467,7 +2577,7 @@ function viewCustoKg(){
   ensureCustoKg();
   const ck=DB.custoKg;
   const comp=ckCalc('competencia'), cx=ckCalc('caixa');
-  const provLbl=(1+Number(ck.provisao)/100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
+  const provLbl=(1+Number(ck.prov13)/100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
   const aliqEfetiva=Number(ck.imposto.basePct)/100*Number(ck.imposto.aliquota)/100;
 
   // categorias do mês (competência) para classificar
@@ -2506,6 +2616,14 @@ function viewCustoKg(){
         scales:{x:{ticks:{color:'#8da0b4',font:{size:10}},grid:{color:'#24313f'}},
           y:{ticks:{color:'#8da0b4',callback:v=>'R$'+v,font:{size:10}},grid:{color:'#24313f'}}}}});
     charts.push(c1);
+    const setores=ckFolhaPorSetor(ck.competencia);
+    const sc=document.getElementById('ckSetorChart');
+    if(sc && setores.length){ const c2=new Chart(sc,{type:'bar',
+      data:{labels:setores.map(s=>s.setor),datasets:[{label:'Custo folha/mês',data:setores.map(s=>Math.round(s.custo)),backgroundColor:setores.map((s,ix)=>ix===0?'#e06a6a':'#e0bd6a')}]},
+      options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+        plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.x)}}},
+        scales:{x:{ticks:{color:'#8da0b4',callback:v=>'R$'+v,font:{size:10}},grid:{color:'#24313f'}},y:{ticks:{color:'#8da0b4',font:{size:11}},grid:{color:'#24313f'}}}}});
+      charts.push(c2); }
   };
 
   const costCol=(c,label,cls)=>`
@@ -2523,12 +2641,15 @@ function viewCustoKg(){
       </table></div>
     </div>`;
 
+  const setoresCK=ckFolhaPorSetor(ck.competencia);
+  const folhaTotAtivos=setoresCK.reduce((s,x)=>s+x.custo,0);
+  const nAtivos=ck.folha.filter(e=>ckAtivoNoMes(e,ck.competencia)&&!e.semReg).length;
   return `
   <div class="toolbar">
     <div class="field"><label>Competência</label><input type="month" value="${ck.competencia}" onchange="ckSet('competencia',this.value)"></div>
     <div class="field"><label>Kg produzido no mês</label><input type="number" step="1" value="${ck.kg}" onchange="ckSet('kg',this.value)"></div>
     <div class="field"><label>Preço médio venda (R$/kg)</label><input type="number" step="1" value="${ck.preco}" onchange="ckSet('preco',this.value)"></div>
-    <div class="field"><label>Provisão folha (%)</label><input type="number" step="1" value="${ck.provisao}" onchange="ckSet('provisao',this.value)"></div>
+    <div class="field"><label>Provisão 13º/férias (%)</label><input type="number" step="1" value="${ck.prov13}" onchange="ckSet('prov13',this.value)"></div>
     <div class="field"><label>Base imposto (% fat.)</label><input type="number" step="1" value="${ck.imposto.basePct}" onchange="ckSetTax('basePct',this.value)"></div>
     <div class="field"><label>Alíquota (%)</label><input type="number" step="0.1" value="${ck.imposto.aliquota}" onchange="ckSetTax('aliquota',this.value)"></div>
   </div>
@@ -2568,25 +2689,50 @@ function viewCustoKg(){
     <p class="hint" style="margin-top:8px">💡 Folha e insumos químicos <b>não</b> vêm daqui — são internos (abaixo). Categorias de matéria-prima/químicos ficam "Fora" para não duplicar com os coeficientes.</p>
   </div>
 
-  <div class="two-col" style="grid-template-columns:1fr 1fr;gap:16px">
-    <div class="card">
-      <h3>Folha + Encargos <span class="muted">interno · ${fmt(comp.folha)}</span></h3>
-      <p class="hint" style="margin-bottom:8px">Provisão = (Bruto + Ajuda) × ${provLbl} · encargos/13º/férias embutidos.</p>
+  <div class="card">
+    <h3>Custo por setor — folha <span class="muted">${ck.competencia} · ${nAtivos} ativos · ${fmt(folhaTotAtivos)}/mês</span></h3>
+    <div class="two-col" style="grid-template-columns:1.1fr .9fr;gap:16px;align-items:start">
       <div class="tbl-wrap"><table style="font-size:12.5px">
-        <thead><tr><th>Colaborador</th><th>Setor</th><th class="num">Bruto</th><th class="num">Ajuda</th><th class="num">Provisão</th><th></th></tr></thead>
-        <tbody>${ck.folha.map((e,i)=>{const pv=((Number(e.bruto)||0)+(Number(e.ajuda)||0))*(1+Number(ck.provisao)/100);return `<tr>
-          <td><input value="${esc(e.nome)}" onchange="ckEditFolha(${i},'nome',this.value)" style="min-width:130px"></td>
-          <td><input value="${esc(e.setor||'')}" onchange="ckEditFolha(${i},'setor',this.value)" style="width:100px"></td>
-          <td class="num"><input type="text" inputmode="decimal" value="${fmtN(e.bruto)}" onchange="ckEditFolha(${i},'bruto',this.value)" style="width:90px;text-align:right"></td>
-          <td class="num"><input type="text" inputmode="decimal" value="${fmtN(e.ajuda)}" onchange="ckEditFolha(${i},'ajuda',this.value)" style="width:90px;text-align:right"></td>
-          <td class="num">${fmt(pv)}</td>
-          <td><button class="icon-btn" onclick="ckDelFolha(${i})">✕</button></td></tr>`;}).join('')}</tbody>
-        <tfoot><tr><td colspan="4">Total Folha + Encargos</td><td class="num">${fmt(comp.folha)}</td><td></td></tr></tfoot>
+        <thead><tr><th>Setor</th><th class="num">Ativos</th><th class="num">Custo/mês</th><th class="num">% folha</th></tr></thead>
+        <tbody>${setoresCK.length? setoresCK.map((s,ix)=>`<tr>
+          <td>${ix===0?'🔴 ':''}${esc(s.setor)}</td>
+          <td class="num">${s.n}</td>
+          <td class="num">${ix===0?'<b class="neg">'+fmt(s.custo)+'</b>':fmt(s.custo)}</td>
+          <td class="num">${folhaTotAtivos?(s.custo/folhaTotAtivos*100).toFixed(1):'0'}%</td></tr>`).join('') : '<tr><td colspan="4" class="empty" style="padding:16px">Nenhum colaborador ativo nesta competência.</td></tr>'}</tbody>
+        <tfoot><tr><td><b>Total</b></td><td class="num"><b>${nAtivos}</b></td><td class="num"><b>${fmt(folhaTotAtivos)}</b></td><td class="num">100%</td></tr></tfoot>
       </table></div>
-      <button class="btn sm ghost" style="margin-top:8px" onclick="ckAddFolha()">+ colaborador</button>
+      <div class="chart-wrap" style="min-height:260px"><canvas id="ckSetorChart"></canvas></div>
     </div>
+    <p class="hint" style="margin-top:8px">🔴 setor de maior custo. Considera só os ativos na competência (admissão/demissão), já com provisão de 13º/férias.</p>
+  </div>
 
-    <div class="card">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h3 style="margin:0">Matriz de Folha de Pagamento — RH <span class="muted">${ck.competencia} · ativos: ${fmt(comp.folha)}/mês</span></h3>
+      <button class="btn sm primary" style="margin-left:auto" onclick="modalColab(null)">➕ Cadastrar colaborador</button>
+      <a href="#" onclick="ckToggleInat();return false">${ckShowInat?'ocultar inativos/demitidos':'mostrar inativos/demitidos'}</a>
+    </div>
+    <p class="hint" style="margin:8px 0">Custo/mês = (Salário + Fora) × provisão 13º/férias (${provLbl}) + Benefício + Encargos, usando o salário <b>vigente</b> na competência. Só entram no custo os ativos no mês <b>${ck.competencia}</b>.</p>
+    <div class="tbl-wrap" style="max-height:460px;overflow-y:auto"><table style="font-size:12.5px">
+      <thead><tr><th>Colaborador</th><th>Setor</th><th>Admissão</th><th>Situação</th><th class="num">Salário vig.</th><th class="num">Custo/mês</th><th style="text-align:center">Ações</th></tr></thead>
+      <tbody>${ck.folha.map(e=>e).filter(e=>ckShowInat||ckAtivoNoMes(e,ck.competencia)).sort((a,b)=>(a.setor||'').localeCompare(b.setor||'')||(a.nome||'').localeCompare(b.nome||'')).map(e=>{const ativo=ckAtivoNoMes(e,ck.competencia),v=ckVigente(e,ck.competencia),custo=ckFuncCusto(e,ck.competencia),demido=e.dem&&(e.dem||'').slice(0,7)<=ck.competencia;return `<tr style="${ativo?'':'opacity:.5'}">
+        <td><b>${esc(e.nome||'')}</b>${e.cargo?('<br><span class="muted" style="font-size:11px">'+esc(e.cargo)+'</span>'):''}</td>
+        <td>${esc(e.setor||'—')}</td>
+        <td>${(e.adm||'').slice(0,7).split('-').reverse().join('/')||'—'}</td>
+        <td>${ckSituacao(e)}</td>
+        <td class="num">${e.semReg?'—':fmt(v.sal)}</td>
+        <td class="num">${ativo&&!e.semReg?'<b>'+fmt(custo)+'</b>':'—'}</td>
+        <td style="text-align:center;white-space:nowrap">
+          <button class="icon-btn" title="Editar" onclick="modalColab('${e.id}')">✎</button>
+          <button class="icon-btn" title="Reajuste" onclick="modalReajuste('${e.id}')">💲</button>
+          ${demido?`<button class="icon-btn" title="Readmitir" onclick="ckReadmitir('${e.id}')">↩️</button>`:`<button class="icon-btn" title="Demitir" onclick="ckDemitir('${e.id}')">⛔</button>`}
+          <button class="icon-btn" title="Excluir" onclick="ckExcluirColab('${e.id}')">🗑</button>
+        </td></tr>`;}).join('')}</tbody>
+      <tfoot><tr><td colspan="5">Total folha ativa (${ck.competencia}) · ${nAtivos} colaboradores</td><td class="num"><b>${fmt(comp.folha)}</b></td><td></td></tr></tfoot>
+    </table></div>
+  </div>
+
+  <div class="card">
       <h3>Insumos químicos <span class="muted">coeficiente R$/kg · ${fmt(comp.insumosTotal)}</span></h3>
       <p class="hint" style="margin-bottom:8px">Receita técnica do banho — escalam com o volume. Total insumos = coeficiente × kg.</p>
       <div class="tbl-wrap" style="max-height:340px;overflow-y:auto"><table style="font-size:12.5px">
@@ -2599,7 +2745,6 @@ function viewCustoKg(){
         <tfoot><tr><td>Total (coef. ${fmt(comp.coef)}/kg)</td><td class="num"></td><td class="num">${fmt(comp.insumosTotal)}</td><td></td></tr></tfoot>
       </table></div>
       <button class="btn sm ghost" style="margin-top:8px" onclick="ckAddIns()">+ insumo</button>
-    </div>
   </div>
   `;
 }
@@ -2662,7 +2807,7 @@ localStorage.setItem=function(k,v){_set(k,v);try{if(k===DB_KEY){_finSyncKick();}
       }
     }catch(e){}},25000);}catch(e){}
     // marcador de versão (confirma que o cache atualizou)
-    try{var _vb=document.createElement('div');_vb.textContent='sync v9';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    try{var _vb=document.createElement('div');_vb.textContent='sync v10';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
     var d=document.getElementById('__gate');if(d)d.remove();
     var code=document.getElementById('__mainfin').textContent;var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);
   }
