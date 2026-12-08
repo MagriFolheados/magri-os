@@ -639,6 +639,9 @@ function render(){
 }
 let afterRender = null;
 let _buscaFoco = null;
+/* Busca sem perder o foco/teclado (celular): não redesenha a cada tecla, espera o usuário parar de digitar. */
+let _buscaTimer = null;
+function _renderDeb(){ if(_buscaTimer) clearTimeout(_buscaTimer); _buscaTimer=setTimeout(function(){ render(); }, 350); }
 
 /* ---------- DASHBOARD ---------- */
 function viewDashboard(){
@@ -791,7 +794,7 @@ function viewContas(tipo){
     ${kpi('Recebido/Pago no mês', fmt(pagoNoMes(tipo)), hoje().slice(5,7)+'/'+hoje().slice(0,4),'pos')}
   </div>
   <div class="toolbar">
-    <div class="field"><label>Buscar</label><input class="search" id="_bCont" placeholder="descrição, ${isRec?'cliente':'fornecedor'}, data..." value="${esc(filtroContas.busca)}" oninput="_buscaFoco={id:'_bCont',pos:this.selectionStart};filtroContas.busca=this.value;render()"></div>
+    <div class="field"><label>Buscar</label><input class="search" id="_bCont" placeholder="descrição, ${isRec?'cliente':'fornecedor'}, data..." value="${esc(filtroContas.busca)}" oninput="_buscaFoco={id:'_bCont',pos:this.selectionStart};filtroContas.busca=this.value;_renderDeb()"></div>
     <div class="field"><label>Situação</label><select onchange="filtroContas.status=this.value;render()">
       <option value="todos"${sel('todos')}>Todos</option>
       <option value="pendente"${sel('pendente')}>A vencer</option>
@@ -1060,7 +1063,7 @@ function caixaMovimentos(){
     ${kpi('Resultado conciliado · '+perM.label, fmt(entMes-saiMes),(pendConc>0?(pendConc+' lançamento(s) pendente(s) de conciliação'):'Tudo conciliado'), entMes-saiMes>=0?'pos':'neg')}
   </div>
   <div class="toolbar">
-    <div class="field"><label>Buscar</label><input class="search" id="_bMov" value="${esc(movFiltro.busca||'')}" oninput="_buscaFoco={id:'_bMov',pos:this.selectionStart};movFiltro.busca=this.value;render()" placeholder="data, descrição, conta..."></div><div class="field"><label>Conta</label><select onchange="movFiltro.conta=this.value;render()">
+    <div class="field"><label>Buscar</label><input class="search" id="_bMov" value="${esc(movFiltro.busca||'')}" oninput="_buscaFoco={id:'_bMov',pos:this.selectionStart};movFiltro.busca=this.value;_renderDeb()" placeholder="data, descrição, conta..."></div><div class="field"><label>Conta</label><select onchange="movFiltro.conta=this.value;render()">
       <option value="todas">Todas as contas</option>${DB.contas.map(c=>`<option value="${c.id}" ${movFiltro.conta==c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>
     ${periodoToolbar(movFiltro,'setMovPer')}
     <div class="field"><label>Fornecedor</label><select onchange="movFiltro.fornecedor=this.value;render()"><option value="todos">Todos</option>${_movContrapartes('fornecedor').map(n=>`<option ${movFiltro.fornecedor===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
@@ -1346,7 +1349,7 @@ function caixaCheques(){
     ${kpi('Cheques emitidos', fmt(aPagar),'A compensar (saída)','neg')}
   </div>
   <div class="help-box">Cheques <b>recebidos</b> entram como saldo a compensar; ao compensar, viram entrada na conta bancária escolhida. Cheques <b>emitidos</b> viram saída quando compensam.</div>
-  <div class="toolbar"><div class="field"><label>Buscar</label><input class="search" id="_bChq" value="${esc(chFiltro.busca||'')}" oninput="_buscaFoco={id:'_bChq',pos:this.selectionStart};chFiltro.busca=this.value;render()" placeholder="data, número, banco, pessoa..."></div><div class="spacer"></div><button class="btn primary" onclick="modalCheque()">+ Novo cheque</button></div>
+  <div class="toolbar"><div class="field"><label>Buscar</label><input class="search" id="_bChq" value="${esc(chFiltro.busca||'')}" oninput="_buscaFoco={id:'_bChq',pos:this.selectionStart};chFiltro.busca=this.value;_renderDeb()" placeholder="data, número, banco, pessoa..."></div><div class="spacer"></div><button class="btn primary" onclick="modalCheque()">+ Novo cheque</button></div>
   <div class="card" style="padding:0"><div class="tbl-wrap"><table>
     <thead><tr><th>Natureza</th><th>Número / origem</th><th>Bom para</th><th class="num">Valor</th><th>Status</th><th></th></tr></thead>
     <tbody>${rows||`<tr><td colspan="6"><div class="empty"><div class="big">🧾</div>Nenhum cheque cadastrado.</div></td></tr>`}</tbody>
@@ -1434,7 +1437,7 @@ function caixaRecebiveis(){
   </div>
   <div class="help-box">Vendas no crédito geram parcelas aqui, com data prevista, taxa da operadora e valor líquido. Ao "Receber", o líquido entra na conta bancária escolhida.</div>
   <div class="toolbar">
-    <div class="field"><label>Buscar</label><input class="search" id="_bRec" value="${esc(recebFiltro.busca||'')}" oninput="_buscaFoco={id:'_bRec',pos:this.selectionStart};recebFiltro.busca=this.value;render()" placeholder="data, descrição, operadora..."></div><div class="field"><label>Situação</label><select onchange="recebFiltro.status=this.value;render()">
+    <div class="field"><label>Buscar</label><input class="search" id="_bRec" value="${esc(recebFiltro.busca||'')}" oninput="_buscaFoco={id:'_bRec',pos:this.selectionStart};recebFiltro.busca=this.value;_renderDeb()" placeholder="data, descrição, operadora..."></div><div class="field"><label>Situação</label><select onchange="recebFiltro.status=this.value;render()">
       <option value="previsto" ${recebFiltro.status==='previsto'?'selected':''}>Previstos</option>
       <option value="recebido" ${recebFiltro.status==='recebido'?'selected':''}>Recebidos</option>
       <option value="todos" ${recebFiltro.status==='todos'?'selected':''}>Todos</option></select></div>
@@ -2451,6 +2454,8 @@ function ensureCustoKg(){
   if(DB.custoKg.kgModo===undefined) DB.custoKg.kgModo='auto';
   if(DB.custoKg.fecDias===undefined) DB.custoKg.fecDias=22;
   if(DB.custoKg.fecHoras===undefined) DB.custoKg.fecHoras=8.8;
+  if(DB.custoKg.fecModo===undefined) DB.custoKg.fecModo='mes';
+  if(DB.custoKg.fecAno===undefined) DB.custoKg.fecAno=hoje().slice(0,4);
   if(DB.custoKg.folhaVer!=="matriz-2026-12c"){ DB.custoKg.folha=folhaMatrizReal(); DB.custoKg.folhaVer="matriz-2026-12c"; try{if(typeof salvar==='function')salvar();}catch(_mig){} try{setTimeout(function(){try{salvar();}catch(e){}},2000);}catch(_mig2){} }
   (DB.custoKg.folha||[]).forEach(function(e){ if(!e.id) e.id=uid("col"); if(!Array.isArray(e.hist)||!e.hist.length){ e.hist=[{desde:((e.adm||"").slice(0,7)||"2000-01"),sal:Number(e.sal)||0,fora:Number(e.fora)||0,alim:Number(e.alim)||0,enc:Number(e.enc)||0}]; } });
 }
@@ -2482,10 +2487,36 @@ const CK_PAL_QUIMICO=['quím','quimic','insumo','matéria prima','materia prima'
 const CK_PAL_FOLHA=['salári','salario','folha','adiantamento','pró labore','pro labore','pró-labore','pro-labore','vale transporte','vale-transporte','vale alimentação','rescis','13º','férias','ferias','fgts','inss'];
 
 /* ---- Fase 2: tela de Fechamento — custo fixo por dia/hora e ponto de equilíbrio ---- */
-function ckSetFec(k,v){ DB.custoKg[k]= (k==='competencia')? v : (numBR(v)||0); salvar(); render(); }
+function ckSetFec(k,v){ DB.custoKg[k]= (k==='competencia'||k==='fecModo'||k==='fecAno')? v : (numBR(v)||0); salvar(); render(); }
+function ckCalcMes(ym){ const save=DB.custoKg.competencia; DB.custoKg.competencia=ym; const r=ckCalc('competencia'); DB.custoKg.competencia=save; return r; }
+function ckAnual(ano){
+  const ck=DB.custoKg;
+  const coef=(ck.insumos||[]).reduce((s,i)=>s+(Number(i.coef)||0),0);
+  const preco=Number(ck.preco)||0, base=Number(ck.imposto.basePct)/100, aliq=Number(ck.imposto.aliquota)/100;
+  const meses=[]; for(let m=1;m<=12;m++) meses.push(ano+'-'+String(m).padStart(2,'0'));
+  if(ck.kgModo!=='manual') meses.forEach(function(ym){ ckCarregaKg(ym); });
+  let fixoTot=0,kgTot=0,folhaTot=0,fixFinTot=0,varOpTot=0,nProntos=0;
+  const linhas=meses.map(function(ym){
+    const folha=(ck.folha||[]).reduce(function(s,e){ return ckAtivoNoMes(e,ym)? s+ckFuncCusto(e,ym):s; },0);
+    const ag=ckAgrega(ym,'competencia');
+    const kg = ck.kgModo==='manual'? (Number(ck.kg)||0) : (ckKgCarregado(ym)||0);
+    const pronto = ck.kgModo==='manual' || ckKgCarregado(ym)!==undefined;
+    if(pronto) nProntos++;
+    const fixo=folha+ag.fixo, ins=coef*kg, imp=kg*preco*base*aliq, fat=kg*preco;
+    const prodKg = kg? (fixo+ag.varop+ins)/kg : 0, cheioKg = kg? prodKg+imp/kg : 0;
+    fixoTot+=fixo; kgTot+=kg; folhaTot+=folha; fixFinTot+=ag.fixo; varOpTot+=ag.varop;
+    return {ym:ym,fixo:fixo,kg:kg,prodKg:prodKg,cheioKg:cheioKg,result:fat-fixo-ag.varop-ins-imp,pronto:pronto};
+  });
+  const insTot=coef*kgTot, impTot=kgTot*preco*base*aliq, fatTot=kgTot*preco, varTot=insTot+varOpTot+impTot;
+  const mcKg = kgTot? (preco-(varTot/kgTot)) : 0;
+  const resultTot=fatTot-fixoTot-varOpTot-insTot-impTot;
+  return {ano:ano,meses:meses,linhas:linhas,fixoTot:fixoTot,kgTot:kgTot,folhaTot:folhaTot,fixFinTot:fixFinTot,varOpTot:varOpTot,insTot:insTot,impTot:impTot,fatTot:fatTot,varTot:varTot,mcKg:mcKg,resultTot:resultTot,nProntos:nProntos,preco:preco};
+}
 function viewFechamento(){
   ensureCustoKg();
   const ck=DB.custoKg;
+  const _fecToggle=`<div class="field"><label>Visão</label><select onchange="ckSetFec('fecModo',this.value)"><option value="mes" ${ck.fecModo!=='ano'?'selected':''}>Mensal</option><option value="ano" ${ck.fecModo==='ano'?'selected':''}>Anual</option></select></div>`;
+  if(ck.fecModo==='ano'){ return _fechamentoAnualHTML(ck,_fecToggle); }
   if(ck.kgModo!=='manual') ckCarregaKg(ck.competencia);
   const comp=ckCalc('competencia');
   const kgEf=ckKgEfetivo();
@@ -2506,6 +2537,7 @@ function viewFechamento(){
   const card=(lbl,val,sub,cls)=>`<div class="card kpi"><div class="lbl">${lbl}</div><div class="val ${cls||''}">${val}</div><div class="sub">${sub||''}</div></div>`;
   return `
   <div class="toolbar" style="margin-bottom:12px">
+    ${_fecToggle}
     <div class="field"><label>Competência</label><input type="month" value="${ck.competencia}" onchange="ckSetFec('competencia',this.value)"></div>
     <div class="field"><label>Dias trabalhados no mês</label><input type="text" inputmode="decimal" value="${fmtN(ck.fecDias)}" onchange="ckSetFec('fecDias',this.value)" style="width:120px"></div>
     <div class="field"><label>Horas por dia</label><input type="text" inputmode="decimal" value="${fmtN(ck.fecHoras)}" onchange="ckSetFec('fecHoras',this.value)" style="width:110px"></div>
@@ -2549,6 +2581,58 @@ function viewFechamento(){
         <tr><td><b>Custo fixo total</b></td><td class="num"><b>${fmt(fixoMes)}</b></td></tr>
       </tbody>
     </table></div>
+  </div>`;
+}
+function _fechamentoAnualHTML(ck,toggle){
+  const a=ckAnual(ck.fecAno);
+  const dias=Number(ck.fecDias)||1, horas=Number(ck.fecHoras)||1;
+  const diasAno=dias*12, horasAno=diasAno*horas;
+  const mcOk=a.mcKg>0;
+  const kgMinAno = mcOk? a.fixoTot/a.mcKg : Infinity;
+  const folga = a.kgTot - kgMinAno;
+  const fIg=v=>isFinite(v)? (v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg') : '—';
+  const card=(lbl,val,sub,cls)=>`<div class="card kpi"><div class="lbl">${lbl}</div><div class="val ${cls||''}">${val}</div><div class="sub">${sub||''}</div></div>`;
+  const mesNome=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return `
+  <div class="toolbar" style="margin-bottom:12px">
+    ${toggle}
+    <div class="field"><label>Ano</label><input type="number" min="2000" max="2100" step="1" value="${ck.fecAno}" onchange="ckSetFec('fecAno',this.value)" style="width:100px"></div>
+    <div class="field"><label>Dias/mês</label><input type="text" inputmode="decimal" value="${fmtN(ck.fecDias)}" onchange="ckSetFec('fecDias',this.value)" style="width:90px"></div>
+    <div class="field"><label>Horas/dia</label><input type="text" inputmode="decimal" value="${fmtN(ck.fecHoras)}" onchange="ckSetFec('fecHoras',this.value)" style="width:90px"></div>
+    <div class="spacer"></div><span class="hint">${a.nProntos}/12 meses com volume carregado</span>
+  </div>
+
+  <div class="grid kpis" style="margin-bottom:16px">
+    ${card('🏭 Custo fixo anual', fmt(a.fixoTot), 'folha + fixos do financeiro · '+a.ano,'')}
+    ${card('⚖️ Volume banhado no ano', fmtN(a.kgTot)+' kg', 'média '+fmtN(a.kgTot/12)+' kg/mês','')}
+    ${card('🎯 Margem contribuição / kg', mcOk?fmt(a.mcKg):'<span class="neg">negativa</span>', 'preço '+fmt(a.preco),mcOk?'pos':'neg')}
+    ${card('📈 Resultado operacional anual', fmt(a.resultTot), 'faturamento '+fmt(a.fatTot), a.resultTot>=0?'pos':'neg')}
+  </div>
+
+  <div class="card">
+    <h3>Ponto de equilíbrio anual <span class="muted">volume que paga o custo fixo do ano</span></h3>
+    ${mcOk?`
+    <div class="grid kpis">
+      ${card('⚖️ Mínimo / ano', fIg(kgMinAno), 'para zerar o fixo anual','')}
+      ${card('📅 Mínimo / dia', fIg(kgMinAno/diasAno), fmtN(diasAno)+' dias no ano','')}
+      ${card('⏱️ Mínimo / hora', fIg(kgMinAno/horasAno), fmtN(horasAno)+' h no ano','')}
+      ${card(folga>=0?'✅ Situação do ano':'⚠️ Situação do ano', (folga>=0?'+':'')+fIg(folga), folga>=0?'acima do equilíbrio':'abaixo do equilíbrio', folga>=0?'pos':'neg')}
+    </div>`:`<p class="hint" style="color:var(--neg)">Margem de contribuição anual negativa — o preço não cobre o custo variável por kg. Reveja preço ou custos.</p>`}
+  </div>
+
+  <div class="card">
+    <h3>Mês a mês — ${a.ano}</h3>
+    <div class="tbl-wrap"><table style="font-size:12.5px">
+      <thead><tr><th>Mês</th><th class="num">Custo fixo</th><th class="num">Volume (kg)</th><th class="num">Custo prod./kg</th><th class="num">Resultado op.</th></tr></thead>
+      <tbody>${a.linhas.map(function(l,i){return `<tr>
+        <td>${mesNome[i]}/${a.ano.slice(2)}</td>
+        <td class="num">${fmt(l.fixo)}</td>
+        <td class="num">${l.pronto?fmtN(l.kg):'<span class="muted">…</span>'}</td>
+        <td class="num">${l.kg?fmt(l.prodKg):'—'}</td>
+        <td class="num">${l.kg?('<span class="'+(l.result>=0?'pos':'neg')+'">'+fmt(l.result)+'</span>'):'—'}</td></tr>`;}).join('')}</tbody>
+      <tfoot><tr><td><b>Ano</b></td><td class="num"><b>${fmt(a.fixoTot)}</b></td><td class="num"><b>${fmtN(a.kgTot)}</b></td><td class="num">—</td><td class="num"><b class="${a.resultTot>=0?'pos':'neg'}">${fmt(a.resultTot)}</b></td></tr></tfoot>
+    </table></div>
+    <p class="hint" style="margin-top:8px">Custo fixo = folha ativa de cada mês + despesas fixas do financeiro. Volume vem automático dos apontamentos. Meses ainda não carregados aparecem como "…".</p>
   </div>`;
 }
 
@@ -2616,13 +2700,12 @@ function modalColab(id){
       <div class="field"><label>Setor</label><input id="coSetor" list="dlSetores" value="${esc(e?(e.setor||''):'')}"></div>
       <div class="field"><label>Admissão</label><input type="month" id="coAdm" value="${e?(e.adm||'').slice(0,7):hoje().slice(0,7)}"></div>
       <div class="field"><label>Regime</label><select id="coReg"><option value="">CLT / registrado</option><option value="1" ${e&&e.semReg?'selected':''}>Sem registro</option></select></div>
-      ${e?'':`
-      <div class="field"><label>Salário (R$)</label><input id="coSal" inputmode="decimal" value="0"></div>
-      <div class="field"><label>Salário fora (R$)</label><input id="coFora" inputmode="decimal" value="0"></div>
-      <div class="field"><label>Benefício / VA (R$)</label><input id="coAlim" inputmode="decimal" value="0"></div>
-      <div class="field"><label>Encargos FGTS/INSS/VT (R$)</label><input id="coEnc" inputmode="decimal" value="0"></div>`}
+      <div class="field"><label>Salário (R$)</label><input id="coSal" inputmode="decimal" value="${e?fmtN(v.sal):'0'}"></div>
+      <div class="field"><label>Salário fora (R$)</label><input id="coFora" inputmode="decimal" value="${e?fmtN(v.fora):'0'}"></div>
+      <div class="field"><label>Benefício / VA (R$)</label><input id="coAlim" inputmode="decimal" value="${e?fmtN(v.alim):'0'}"></div>
+      <div class="field"><label>Encargos FGTS/INSS/VT (R$)</label><input id="coEnc" inputmode="decimal" value="${e?fmtN(v.enc):'0'}"></div>
     </div>
-    ${e?`<p class="hint" style="margin-top:8px">Salário vigente: <b>${fmt(v.sal)}</b>${v.fora?(' + fora '+fmt(v.fora)):''} + benef. ${fmt(v.alim)} + enc. ${fmt(v.enc)}. Para mudar valores use o botão <b>Reajuste</b>.</p>`:''}
+    ${e?`<p class="hint" style="margin-top:8px">Editar aqui ajusta o <b>salário vigente</b> atual. Para registrar um <b>aumento com data</b> (mantendo o histórico), use o botão <b>Reajuste</b>.</p>`:''}
     <datalist id="dlSetores">${setores.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
     </div>
     <div class="modal-foot"><button class="btn ghost" onclick="fecharModal()">Cancelar</button><button class="btn primary" onclick="salvarColab(${id?("'"+id+"'"):'null'})">Salvar</button></div>
@@ -2635,9 +2718,13 @@ function salvarColab(id){
   const setor=document.getElementById('coSetor').value.trim();
   const adm=document.getElementById('coAdm').value;
   const semReg=document.getElementById('coReg').value==='1';
-  if(id){ const e=DB.custoKg.folha.find(x=>x.id===id); if(e){ e.nome=nome; e.cargo=cargo; e.setor=setor; e.adm=adm; e.semReg=semReg; } }
+  const sal=numBR(document.getElementById('coSal').value), fora=numBR(document.getElementById('coFora').value), alim=numBR(document.getElementById('coAlim').value), enc=numBR(document.getElementById('coEnc').value);
+  if(id){ const e=DB.custoKg.folha.find(x=>x.id===id); if(e){ e.nome=nome; e.cargo=cargo; e.setor=setor; e.adm=adm; e.semReg=semReg;
+      if(!Array.isArray(e.hist)||!e.hist.length){ e.hist=[{desde:(adm||'').slice(0,7)||hoje().slice(0,7),sal,fora,alim,enc}]; }
+      else { const vig=ckVigente(e,DB.custoKg.competencia); vig.sal=sal; vig.fora=fora; vig.alim=alim; vig.enc=enc; }
+      e.sal=sal; e.fora=fora; e.alim=alim; e.enc=enc;
+    } }
   else{
-    const sal=numBR(document.getElementById('coSal').value), fora=numBR(document.getElementById('coFora').value), alim=numBR(document.getElementById('coAlim').value), enc=numBR(document.getElementById('coEnc').value);
     DB.custoKg.folha.push({id:uid('col'),nome,cargo,setor,adm,dem:'',semReg,sal,fora,alim,enc,hist:[{desde:(adm||'').slice(0,7)||hoje().slice(0,7),sal,fora,alim,enc}]});
   }
   salvar(); fecharModal(); render(); toast('Colaborador salvo.');
@@ -2946,7 +3033,7 @@ localStorage.setItem=function(k,v){_set(k,v);try{if(k===DB_KEY){_finSyncKick();}
       }
     }catch(e){}},25000);}catch(e){}
     // marcador de versão (confirma que o cache atualizou)
-    try{var _vb=document.createElement('div');_vb.textContent='sync v13';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    try{var _vb=document.createElement('div');_vb.textContent='sync v14';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
     var d=document.getElementById('__gate');if(d)d.remove();
     var code=document.getElementById('__mainfin').textContent;var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);
   }
