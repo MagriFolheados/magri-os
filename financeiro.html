@@ -3033,7 +3033,12 @@ localStorage.setItem=function(k,v){_set(k,v);try{if(k===DB_KEY){_finSyncKick();}
       }
     }catch(e){}},25000);}catch(e){}
     // marcador de versão (confirma que o cache atualizou)
-    try{var _vb=document.createElement('div');_vb.textContent='sync v14';_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    window.__FINVER='v15';
+    try{var _vb=document.createElement('div');_vb.textContent='sync '+window.__FINVER;_vb.style.cssText='position:fixed;bottom:2px;right:6px;z-index:99998;font:10px Arial;color:#94a3b8;opacity:.6;pointer-events:none';document.body.appendChild(_vb);}catch(e){}
+    /* === Autoverificação de versão: avisa quando há atualização e evita ficar preso em cache antigo === */
+    function _finUpdBanner(v){try{var el=document.getElementById('__finupd');if(!el){el=document.createElement('div');el.id='__finupd';el.style.cssText='position:fixed;top:0;left:0;right:0;z-index:100000;background:#123a6b;color:#fff;font:bold 13px Arial;padding:10px 14px;text-align:center;cursor:pointer';el.onclick=function(){location.replace(location.pathname+'?_u='+Date.now());};document.body.appendChild(el);document.body.style.paddingTop='42px';}el.textContent='🔄 Nova versão do Financeiro ('+v+') disponível. Toque aqui para atualizar.';el.style.display='';}catch(e){}}
+    function _finCheckVersao(){try{fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(html){var m=html.match(/window\.__FINVER=['"]([^'"]+)['"]/);var dep=m?m[1]:null;if(dep&&window.__FINVER&&dep!==window.__FINVER){_finUpdBanner(dep);}}).catch(function(){});}catch(e){}}
+    try{setTimeout(_finCheckVersao,8000);setInterval(_finCheckVersao,300000);document.addEventListener('visibilitychange',function(){if(!document.hidden)_finCheckVersao();});}catch(_cv){}
     var d=document.getElementById('__gate');if(d)d.remove();
     var code=document.getElementById('__mainfin').textContent;var sc=document.createElement('script');sc.textContent=code;document.body.appendChild(sc);
   }
